@@ -1,707 +1,342 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>수정요청 게시판 v1.9</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Noto Sans KR',sans-serif;background:#f0f2f5;color:#212121;padding-bottom:80px}
-    .hdr{background:linear-gradient(135deg,#4527a0,#7b1fa2);color:#fff;padding:14px 16px;text-align:center;position:relative}
-    .hdr h1{font-size:17px;font-weight:800}.hdr p{font-size:10px;opacity:.7;margin-top:2px}
-    .hdr .home-btn{position:absolute;left:12px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer}
-    .tabs{display:flex;background:#fff;border-bottom:2px solid #e0e0e0;position:sticky;top:0;z-index:50}
-    .tab{flex:1;padding:10px 4px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;color:#888;transition:all .15s}
-    .tab.on{color:#4527a0;border-bottom-color:#7b1fa2}
-    .pnl{display:none;padding:12px}.pnl.on{display:block}
-    .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-    .card-tit{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
-    .fg{margin-bottom:12px}
-    .fg label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:4px}
-    .fg select,.fg input,.fg textarea{width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit;background:#fff}
-    .fg select{appearance:auto}.fg textarea{resize:vertical;min-height:80px}
-    .btn{padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;transition:transform .1s}
-    .btn:active{transform:scale(.97)}
-    .btn-primary{background:linear-gradient(135deg,#4527a0,#7b1fa2);color:#fff;box-shadow:0 2px 8px rgba(69,39,160,.25)}
-    .btn-blue{background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff}
-    .btn-green{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff}
-    .btn-gray{background:#f5f5f5;color:#555;border:1px solid #ddd}
-    .btn-sm{padding:8px 12px;font-size:12px;width:auto;border-radius:8px}
-    .btn-row{display:flex;gap:8px}.btn-row .btn{flex:1}
-    /* 게시글 카드 */
-    .post{background:#fff;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.05);overflow:hidden}
-    .post-hdr{padding:12px 14px 8px;display:flex;align-items:flex-start;gap:8px}
-    .post-badge{flex-shrink:0;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
-    .pb-req{background:#ffebee;color:#c62828}.pb-bug{background:#fff3e0;color:#e65100}
-    .pb-idea{background:#e3f2fd;color:#1565c0}.pb-notice{background:#e8f5e9;color:#2e7d32}.pb-etc{background:#f5f5f5;color:#888}
-    .post-info{flex:1;min-width:0}
-    .post-title{font-size:14px;font-weight:700;color:#212121;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .post-meta{font-size:10px;color:#999;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-    .post-status{display:inline-block;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700}
-    .ps-wait{background:#fff3e0;color:#e65100}.ps-prog{background:#e3f2fd;color:#1565c0}
-    .ps-done{background:#e8f5e9;color:#2e7d32}.ps-hold{background:#f5f5f5;color:#888}
-    .post-body{padding:0 14px 10px;font-size:13px;color:#444;line-height:1.6;white-space:pre-wrap;word-break:break-word}
-    .post-footer{padding:8px 14px;border-top:1px solid #f0f0f0;display:flex;gap:6px;align-items:center}
-    .post-footer button{padding:5px 10px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
-    .pf-reply{background:#f3e5f5;color:#7b1fa2}.pf-status{background:#e3f2fd;color:#1565c0}.pf-del{background:#ffebee;color:#c62828}.pf-edit{background:#e8f5e9;color:#2e7d32;margin-left:6px}
-    /* 댓글 */
-    .replies{padding:0 14px 10px}
-    .reply{padding:8px 10px;background:#fafafa;border-radius:8px;margin-top:6px;font-size:12px}
-    .reply-hdr{display:flex;justify-content:space-between;margin-bottom:3px}
-    .reply-author{font-weight:700;color:#4527a0;font-size:11px}
-    .reply-time{font-size:10px;color:#bbb}
-    .reply-body{color:#444;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-    .reply-input{display:flex;gap:6px;margin-top:8px;padding:0 14px 12px}
-    .reply-input input{flex:1;padding:8px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit}
-    .reply-input button{padding:8px 14px;border:none;border-radius:8px;background:#7b1fa2;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
-    /* 필터 */
-    .filter-row{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
-    .fchip{padding:6px 10px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid #ddd;background:#fafafa;color:#666;white-space:nowrap;flex-shrink:0}
-    .fchip.on{border-color:#7b1fa2;background:#f3e5f5;color:#7b1fa2}
-    .empty{text-align:center;padding:32px 16px;color:#bbb;font-size:13px}
-    .empty .em-icon{font-size:36px;margin-bottom:8px}
-    .cnt-badge{background:#7b1fa2;color:#fff;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:700;margin-left:4px}
-    /* 상태변경 팝업 */
-    .popup-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
-    .popup-overlay.show{display:flex}
-    .popup-box{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
-    .loading-msg{text-align:center;padding:20px;color:#7b1fa2;font-size:13px;font-weight:600}
-    .spin-sm{display:inline-block;width:16px;height:16px;border:3px solid #e0e0e0;border-top-color:#7b1fa2;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:6px}
-    @keyframes sp{to{transform:rotate(360deg)}}
-    .toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:8px 18px;border-radius:18px;font-size:12px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none}.toast.show{opacity:1}
-  </style>
-</head>
-<body>
-<div class="hdr">
-  <button class="home-btn" onclick="location.href='index.html'">🏠</button>
-  <h1>📝 수정요청 게시판 <span style="font-size:10px;opacity:0.7;font-weight:600">v1.9</span></h1>
-  <p>시스템 개선요청 · 버그신고 · 공지사항</p>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수정요청 게시판 v2.0</title><style>
+:root{--line:#9ba8b4;--line2:#c6d0d8;--blue:#2f75b5;--ink:#344757;--head1:#e8f1f8;--head2:#cbddea}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;font-size:12px;color:var(--ink);background:#fff;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}.screen{height:100%;display:flex;flex-direction:column;background:#fff}
+.title{height:48px;padding:9px 14px 5px;border-bottom:2px solid #3978ae;flex-shrink:0}.title h1{margin:0;font-size:22px;font-weight:500;color:#4b5c6a}.title h1:before{content:'◯';margin-right:6px;color:#8796a1}.title small{font-size:11px;color:#9ca7af;margin-left:10px}
+.searchline{min-height:38px;margin:8px 14px 0;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+  border:1px solid var(--line);padding:5px 9px;background:#f6f8fa;flex-shrink:0;overflow-x:auto}
+.searchline input,.searchline select{height:27px;border:1px solid #aeb9c3;padding:0 7px;background:#fff;flex-shrink:0}
+.searchline select{padding-right:4px}
+.searchline input.q{flex:1 1 220px;min-width:170px;max-width:420px}
+.searchline .lab{height:27px;display:flex;align-items:center;padding:0 8px;border:1px solid #bdc7cf;background:#eef2f5;
+  font-weight:700;font-size:11.5px;color:#4a5c6c;white-space:nowrap;flex-shrink:0}
+.searchline label.chk{display:flex;align-items:center;gap:4px;white-space:nowrap;margin-left:2px;flex-shrink:0}
+.searchline .btn{flex-shrink:0}
+.btn{height:28px;min-width:62px;border:1px solid #9ba8b4;background:linear-gradient(#fff,#dfe6eb);cursor:pointer}.btn:hover{background:#fff}.btn.danger{color:#b3261e}.btn.pri{background:linear-gradient(#5f96cf,#2f75b5);color:#fff;border-color:#2a68a3}
+.body{flex:1;min-height:0;margin:0 14px 8px;display:grid;grid-template-columns:minmax(560px,1fr) 470px;gap:0}
+.gridbox{min-height:0;border:1px solid var(--line);overflow:auto;background:#fff}
+table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:780px}
+td.tit{text-align:left}
+th,td{height:27px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;z-index:2;text-align:center;background:linear-gradient(var(--head1),var(--head2));color:#405266}
+tbody tr:nth-child(even) td{background:#fafcfd}tbody tr:hover td{background:#edf6fd;cursor:pointer}tbody tr.sel td{background:#2d75b7;color:#fff}.c{text-align:center}
+.st{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;font-weight:700}
+.st.접수{background:#fff3dc;color:#a76a00}.st.검토{background:#e3ecf8;color:#2a5aa8}.st.진행{background:#e3f6ee;color:#1e8a5c}.st.완료{background:#e8ecf3;color:#4a5568}.st.보류{background:#fde6e3;color:#b23a2c}
+tr.sel .st{background:#fff;color:#2d75b7}
+.pr.높음{color:#c62828;font-weight:700}
+.detail{border:1px solid var(--line);border-left:0;background:#fafbfc;padding:11px 13px 8px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;align-content:start}
+.detail>*{min-width:0}
+.row>*{min-width:0}
+.detail h2{margin:0 0 4px;font-size:14px;color:#3a4e60;border-bottom:1px solid var(--line2);padding-bottom:5px}
+.row{display:grid;grid-template-columns:[l1] 72px [v1] minmax(0,1fr) [end];align-items:center;gap:6px}
+.row.two{grid-template-columns:[l1] 72px [v1] minmax(0,1fr) [l2] 72px [v2] minmax(0,1fr) [end]}
+.row .fld,.row .mescb{max-width:none!important;width:100%}
+.lab{height:27px;display:flex;align-items:center;justify-content:center;border:1px solid #bdc7cf;background:#eef2f5;font-weight:700;font-size:11.5px}
+.fld{height:27px;border:1px solid #b5c0c9;background:#fff;padding:0 6px;min-width:0;width:100%}
+textarea.fld{height:auto;min-height:110px;padding:5px 6px;resize:vertical;line-height:1.5}
+textarea.fld.reply{min-height:80px;background:#f6fbf6}
+/* v326: 캡쳐 이미지 붙여넣기 칸 */
+.imgbox{border:1px dashed #9fb3c4;background:#f8fbfe;border-radius:3px;padding:6px;min-height:54px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.imgbox:focus,.imgbox.over{outline:2px solid #4d8fcf;outline-offset:-2px;background:#eef6ff}
+.imgbox .hint{color:#7c8993;font-size:11px;align-self:center;line-height:1.4}
+.imgbox .th{position:relative;width:96px;height:72px;border:1px solid #c7d2db;background:#fff;cursor:zoom-in}
+.imgbox .th img{width:100%;height:100%;object-fit:contain;display:block}
+.imgbox .th .x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:1px solid #c33;background:#fff;color:#c33;font-size:11px;line-height:16px;text-align:center;cursor:pointer}
+.imgbox .th.up{opacity:.5}
+.imgbox .add{height:27px;padding:0 8px;border:1px solid #b5c0c9;background:#fff;cursor:pointer;align-self:center;font-size:11.5px}
+.detail .acts{display:flex;gap:5px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line2);
+  position:sticky;bottom:-8px;background:#fafbfc;flex-wrap:wrap}
+.foot{height:40px;display:flex;align-items:center;padding:5px 14px;border-top:1px solid var(--line);background:#eef2f5;gap:5px;flex-shrink:0}.msg{margin-left:10px;color:#687784}.foot .right{margin-left:auto;color:#7c8993}
+.sum{display:flex;gap:5px;margin-left:auto;font-size:11px;white-space:nowrap;flex-shrink:0}
+.sum span{padding:2px 8px;border-radius:9px;background:#e8eef4;color:#48596a}
+.sum span.on{background:#2f75b5;color:#fff}.sum b{margin-left:3px}
+@media(max-width:1400px){.body{grid-template-columns:minmax(480px,1fr) 420px}}
+@media(max-width:1200px){.searchline{flex-wrap:wrap;overflow:visible}.sum{margin-left:0}}
+@media(max-width:1120px){.body{grid-template-columns:minmax(0,1fr) 380px}
+ .row{grid-template-columns:[l1] 64px [v1] minmax(0,1fr) [end]}
+ .row.two{grid-template-columns:[l1] 64px [v1] minmax(0,1fr) [l2] 64px [v2] minmax(0,1fr) [end]}}
+@media(max-width:1000px){.body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .detail{border-left:1px solid var(--line);border-top:0;max-height:48%}
+ .searchline{flex-wrap:wrap}}
+/* v409: 휴대폰(좁은 화면) — 한 줄로 길게 내려 보며 손가락으로 누르기 쉽게. 목록은 핵심 칸(요청일·요청자·제목·상태)만 */
+</style>
+<style data-mesm="(max-width:700px)" media="(max-width:700px)">
+ body{overflow:auto;font-size:14px}.screen{height:auto;min-height:100%}
+ .title{height:auto;padding:8px 10px 6px}.title h1{font-size:18px}.title small{display:none}
+ .searchline{margin:8px 8px 0;padding:8px;gap:6px;overflow:visible}
+ .searchline .lab{display:none}
+ .searchline select{height:38px;flex:1 1 30%;min-width:0;width:auto!important;font-size:14px}
+ .searchline input.q{flex:1 1 100%;max-width:none;height:38px;font-size:16px;order:-1}
+ .searchline .btn{height:38px;flex:1 1 0}.searchline label.chk{height:38px}
+ .sum{flex:1 1 100%;flex-wrap:wrap;font-size:12px}
+ .btn{height:40px;min-width:0;padding:0 12px;font-size:14px}
+ .body{display:block;margin:8px 8px 8px}
+ .gridbox{max-height:38vh;overflow:auto}
+ /* 목록은 표 대신 카드 — 1줄: 제목 + 상태, 2줄: 요청일 · 요청자 · 화면 */
+ table,tbody{display:block;min-width:0!important;width:100%!important}colgroup,thead{display:none}   /* 열 너비 조절 기능이 표에 고정 너비를 넣으므로 강제로 푼다 */
+ #tb tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:9px 10px;border-bottom:1px solid var(--line2)}
+ #tb td{display:block;height:auto;border:0;padding:0;background:transparent!important;font-size:12px;color:#6b7a87;text-align:left;overflow:visible;flex:0 0 auto;order:3;position:static!important;width:auto!important;border:0!important;box-shadow:none!important}
+ #tb td:nth-child(1),#tb td:nth-child(4),#tb td:nth-child(6),#tb td:nth-child(7),#tb td:nth-child(10){display:none}
+ #tb td:nth-child(8){order:1;flex:1 1 calc(100% - 100px);min-width:0;overflow:hidden;font-size:15px;font-weight:700;color:var(--ink)}
+ #tb td:nth-child(9){order:2;margin-left:auto}
+ #tb td:nth-child(5){flex:1 1 0;min-width:0;overflow:hidden}
+ #tb tr:nth-child(even){background:#fafcfd}#tb tr.sel{background:#2d75b7}#tb tr.sel td{color:#fff}
+ .detail{border:1px solid var(--line);margin-top:8px;max-height:none;padding:10px 10px 0;gap:8px;overflow:visible}
+ .row,.row.two{grid-template-columns:[l1] 62px [v1] minmax(0,1fr) [end]}
+ .row.two>.lab:nth-child(3){grid-column:l1}
+ .lab{height:38px;font-size:12px}
+ .fld{height:38px;font-size:16px}
+ textarea.fld{min-height:130px}textarea.fld.reply{min-height:90px}
+ .imgbox .hint{display:none}.imgbox .add{height:38px;font-size:14px}
+ .detail .acts{position:static;padding:8px 0 10px;gap:6px}
+ .detail .acts .btn{flex:1 1 30%;padding:0 4px;font-size:13px;white-space:nowrap}
+ #aiInfo{height:auto!important;min-height:38px;white-space:normal!important;font-size:13px;padding:6px;line-height:1.4}
+ .foot{height:auto;flex-wrap:wrap;padding:6px 8px}.msg{flex:1 1 100%;margin:4px 0 0}
+</style></head><body><div class="screen">
+<div class="title"><h1>수정요청 게시판 <span style="font-size:11px;color:#9ca7af">v2.0</span> <small>화면 수정·오류·기능추가 요청을 등록하고 처리 상태를 확인합니다.</small></h1></div>
+<div class="searchline">
+  <span class="lab">상태</span><select id="fst" data-nocombo style="width:96px"><option value="">전체</option><option>접수</option><option>검토</option><option>진행</option><option>완료</option><option>보류</option></select>
+  <span class="lab">모듈</span><select id="fmod" data-nocombo style="width:124px"><option value=""></option></select>
+  <span class="lab">구분</span><select id="fcat" data-nocombo style="width:96px"><option value="">전체</option><option>수정</option><option>오류</option><option>추가</option><option>문의</option></select>
+  <input id="q" class="q" placeholder="제목 / 내용 / 화면 / 요청자 검색">
+  <button class="btn" onclick="search()">⌕ 조회</button>
+  <button class="btn" onclick="load()">↻ 새로고침</button>
+  <label class="chk"><input type="checkbox" id="hideDone" checked> 완료 숨김</label>
+  <span class="sum" id="sum"></span>
 </div>
-
-<div class="tabs">
-  <div class="tab on" onclick="swTab(0)">📋 목록</div>
-  <div class="tab" onclick="swTab(1)">✏️ 작성</div>
-  <div class="tab" onclick="swTab(2)">⚙ 설정</div>
-</div>
-
-<!-- ===== 목록 ===== -->
-<div class="pnl on" id="pnl0">
-  <div class="filter-row">
-    <span class="fchip on" data-f="all" onclick="setFilter(this)">전체</span>
-    <span class="fchip" data-f="대기" onclick="setFilter(this)">🟠 대기</span>
-    <span class="fchip" data-f="진행중" onclick="setFilter(this)">🔵 진행</span>
-    <span class="fchip" data-f="완료" onclick="setFilter(this)">🟢 완료</span>
-    <span class="fchip" data-f="보류" onclick="setFilter(this)">⚪ 보류</span>
-  </div>
-  <div class="filter-row">
-    <span class="fchip on" data-c="all" onclick="setCatFilter(this)">전체</span>
-    <span class="fchip" data-c="수정요청" onclick="setCatFilter(this)">🔧 수정요청</span>
-    <span class="fchip" data-c="버그" onclick="setCatFilter(this)">🐛 버그</span>
-    <span class="fchip" data-c="개선" onclick="setCatFilter(this)">💡 개선</span>
-    <span class="fchip" data-c="공지" onclick="setCatFilter(this)">📢 공지</span>
-  </div>
-  <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center">
-    <input type="text" id="searchInput" placeholder="검색..." oninput="renderList()" style="flex:1;padding:8px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit">
-    <button class="btn btn-sm" onclick="loadPosts()" style="background:#f3e5f5;color:#7b1fa2;border:1px solid #ce93d8;flex-shrink:0">🔄</button>
-  </div>
-  <div id="postList"><div class="loading-msg"><span class="spin-sm"></span>불러오는 중...</div></div>
-</div>
-
-<!-- ===== 작성 ===== -->
-<div class="pnl" id="pnl1">
-  <div class="card">
-    <div class="card-tit">✏️ 새 글 작성</div>
-    <div class="fg">
-      <label>분류</label>
-      <select id="newCat">
-        <option value="수정요청">🔧 수정요청</option>
-        <option value="버그">🐛 버그</option>
-        <option value="개선">💡 개선</option>
-        <option value="공지">📢 공지</option>
-        <option value="기타">📎 기타</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label>제목</label>
-      <input type="text" id="newTitle" placeholder="요청 제목을 입력하세요">
-    </div>
-    <div class="fg">
-      <label>내용</label>
-      <textarea id="newContent" placeholder="상세 내용을 입력하세요&#10;&#10;예) 불량관리 통계 탭에서 날짜 필터가 작동하지 않습니다.&#10;기대동작: 날짜 범위에 맞는 데이터만 표시&#10;현재동작: 전체 데이터가 표시됨" rows="6"></textarea>
-    </div>
-    <div class="fg">
-      <label>작성자</label>
-      <input type="text" id="newAuthor" placeholder="이름">
-    </div>
-    <div class="fg">
-      <label>🔑 본인 수정용 PIN (4자리, 선택사항)</label>
-      <input type="password" id="newOwnerPin" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="비워두면 수정 불가" autocomplete="off">
-      <div style="font-size:10px;color:#888;margin-top:3px">💡 이 폰에서만 본인 수정 가능 (다른 폰에서는 불가)</div>
-    </div>
-    <button class="btn btn-primary" onclick="submitPost()">📤 등록</button>
-  </div>
-</div>
-
-<!-- ===== 설정 ===== -->
-<div class="pnl" id="pnl2">
-  <div class="card">
-    <div class="card-tit">⚙ 기본 설정</div>
-    <div class="fg">
-      <label>내 이름 (자동입력용)</label>
-      <input type="text" id="cfgMyName" placeholder="이름 입력" oninput="saveMyName()">
-    </div>
-  </div>
-  <div class="card" style="border-left:3px solid #7b1fa2">
-    <div class="card-tit">🗄 Supabase</div>
-    <p style="font-size:11px;color:#888;margin-bottom:8px">게시판 데이터는 기존 Supabase 프로젝트에 저장됩니다.<br>처음 사용 시 아래 "테이블 생성" 버튼을 눌러주세요.</p>
-    <button class="btn btn-sm" onclick="createTable()" style="width:100%;background:#fff3e0;color:#e65100;border:1px solid #ffcc80">🚀 게시판 테이블 생성</button>
-    <div id="cfgStatus" style="font-size:11px;margin-top:6px;color:#555"></div>
-  </div>
-  <div class="card">
-    <div class="card-tit">📊 통계</div>
-    <div id="statsInfo" class="empty">로드 필요</div>
-    <button class="btn btn-sm btn-gray" onclick="loadStats()" style="margin-top:6px;width:100%">📊 통계 조회</button>
-  </div>
-  <div class="card" style="border-left:3px solid #2e7d32">
-    <div class="card-tit">🔑 내가 작성한 글 PIN 관리</div>
-    <p style="font-size:11px;color:#888;margin-bottom:8px">이 폰에 저장된 본인 수정용 PIN 해시 목록입니다.<br>다른 폰으로 바꾸거나 PIN을 잊으면 마스터에게 문의하세요.</p>
-    <div id="myPinList" style="font-size:11px;margin-bottom:8px;color:#555"></div>
-    <button class="btn btn-sm btn-gray" onclick="renderMyPins()" style="width:100%;margin-bottom:6px">🔄 새로고침</button>
-    <button class="btn btn-sm" onclick="clearAllMyPins()" style="width:100%;background:#ffebee;color:#c62828;border:1px solid #ef9a9a">🗑 모든 PIN 초기화</button>
-  </div>
-</div>
-
-<!-- 상태변경 팝업 -->
-<div class="popup-overlay" id="statusPopup">
-  <div class="popup-box">
-    <div class="card-tit" style="justify-content:space-between"><span>📌 상태 변경</span><button onclick="closeStatusPopup()" style="border:none;background:#f5f5f5;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✕</button></div>
-    <input type="hidden" id="statusPostId">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-      <button class="btn btn-sm" onclick="changeStatus('대기')" style="background:#fff3e0;color:#e65100;border:1px solid #ffcc80">🟠 대기</button>
-      <button class="btn btn-sm" onclick="changeStatus('진행중')" style="background:#e3f2fd;color:#1565c0;border:1px solid #90caf9">🔵 진행중</button>
-      <button class="btn btn-sm" onclick="changeStatus('완료')" style="background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7">🟢 완료</button>
-      <button class="btn btn-sm" onclick="changeStatus('보류')" style="background:#f5f5f5;color:#888;border:1px solid #ddd">⚪ 보류</button>
+<div class="body">
+  <div class="gridbox"><table>
+    <colgroup><col style="width:46px"><col style="width:86px"><col style="width:72px"><col style="width:84px"><col style="width:150px"><col style="width:52px"><col style="width:50px"><col style="width:240px"><col style="width:62px"><col style="width:86px"></colgroup>
+    <thead><tr>
+    <th>No</th><th>요청일</th><th>요청자</th><th>모듈</th><th>화면</th><th>구분</th><th>우선</th><th>제목</th><th>상태</th><th>처리일</th>
+  </tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="detail">
+    <h2 id="dtitle">신규 요청</h2>
+    <div class="row two"><div class="lab">번호</div><input id="req_id" class="fld" readonly><div class="lab">요청일</div><input id="req_date" type="date" class="fld"></div>
+    <div class="row two"><div class="lab">요청자</div><input id="requester" class="fld"><div class="lab">상태</div><select id="status" class="fld"><option>접수</option><option>검토</option><option>진행</option><option>완료</option><option>보류</option></select></div>
+    <div class="row two"><div class="lab">모듈</div><select id="module" class="fld"><option></option></select><div class="lab">구분</div><select id="category" class="fld"><option>수정</option><option>오류</option><option>추가</option><option>문의</option></select></div>
+    <div class="row two"><div class="lab">화면</div><input id="screen" class="fld" list="screens" placeholder="화면명 (목록에서 고르거나 직접 입력)"><datalist id="screens"></datalist><div class="lab">우선순위</div><select id="priority" class="fld"><option>높음</option><option selected>보통</option><option>낮음</option></select></div>
+    <div class="row"><div class="lab">제목</div><input id="title" class="fld" placeholder="요청 제목"></div>
+    <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">요청내용</div><textarea id="content" class="fld" placeholder="어느 화면의 어떤 부분을 어떻게 바꾸면 좋을지 구체적으로 적어주세요.&#10;예) 수리진행 목록에 완료예정일 칸 추가"></textarea></div>
+    <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">이미지</div>
+      <div id="imgBox" class="imgbox" tabindex="0" title="화면 캡쳐(Win+Shift+S) 후 이 칸을 클릭하고 Ctrl+V · 또는 그림 파일을 끌어다 놓기"><span class="hint" id="imgHint">캡쳐한 화면을 이 칸에 <b>Ctrl+V</b> 로 붙여넣거나 그림 파일을 끌어다 놓으세요.</span><button type="button" class="add" onclick="imgFile.click()">＋ 파일 선택</button><input type="file" id="imgFile" accept="image/*" multiple hidden></div></div>
+    <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">처리답변</div><textarea id="reply" class="fld reply" placeholder="개발자 답변 / 처리 내용"></textarea></div>
+    <div class="row" id="aiRow" style="display:none"><div class="lab">개발 담당</div><div id="aiInfo" class="fld" style="display:flex;align-items:center;background:#f6f3fc;color:#4a3a78;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div></div>
+    <div class="acts">
+      <button class="btn pri" onclick="save()">▣ 저장</button>
+      <button class="btn" onclick="fresh()">＋ 신규</button>
+      <button class="btn" onclick="setStatus('완료')">✔ 완료처리</button>
+      <button class="btn" id="aiBtn" style="display:none;border-color:#7a5cc0;color:#5b3fa8;font-weight:700" onclick="aiAsk()" title="이 요청을 개발 담당에게 넘깁니다. 누르면 관리자에게 알림이 가고, 관리자가 개발 담당에게 확인을 시키면 수정 계획을 세워 승인 후 코드를 고칩니다. (마스터·관리자만)">🤖 수정</button>
+      <button class="btn danger" onclick="window.remove()">✖ 삭제</button>
     </div>
   </div>
 </div>
-
-<!-- 수정 팝업 -->
-<div class="popup-overlay" id="editPopup">
-  <div class="popup-box">
-    <div class="card-tit" style="justify-content:space-between"><span>✏️ 게시글 수정</span><button onclick="closeEditPopup()" style="border:none;background:#f5f5f5;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✕</button></div>
-    <input type="hidden" id="editPostId">
-    <div class="fg" style="margin-top:10px">
-      <label>분류</label>
-      <select id="editCat">
-        <option value="수정요청">🔧 수정요청</option>
-        <option value="버그">🐛 버그</option>
-        <option value="개선">💡 개선</option>
-        <option value="공지">📢 공지</option>
-        <option value="기타">📎 기타</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label>제목</label>
-      <input type="text" id="editTitle">
-    </div>
-    <div class="fg">
-      <label>내용</label>
-      <textarea id="editContent" rows="6"></textarea>
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-gray" onclick="closeEditPopup()">취소</button>
-      <button class="btn btn-primary" onclick="saveEdit()">💾 저장</button>
-    </div>
-  </div>
+<footer class="foot"><button class="btn" onclick="exportCsv()">⇩ CSV</button><button class="btn" onclick="location.href='index.html'">⌂ 메인</button><span class="msg" id="message">조회 중…</span><span class="right" id="countText"></span></footer>
 </div>
-
-<div class="toast" id="toast"></div>
-
 <script>
-// ===== Supabase =====
+/* DB 연결 (이 화면 전용 간단판) — Supabase REST + 그림 저장소(mes-attach) */
 const SB_URL='https://xrmwfsuitikqibwqxede.supabase.co';
 const SB_KEY='sb_publishable_0mgJ2cQeYpIDcfJi_9p4pA_dlaknATN';
-
-function sbH(){return{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'}}
-function sbU(t,q){return SB_URL+'/rest/v1/'+t+(q?'?'+q:'')}
-
-async function sbSelect(t,f,o,l){
-  const p=new URLSearchParams();
-  if(f)Object.entries(f).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')p.append(k,v)});
-  if(o)p.append('order',o);if(l)p.append('limit',l);p.append('select','*');
-  const r=await fetch(sbU(t,p.toString()),{headers:sbH()});
-  if(!r.ok)throw new Error(r.status+' '+await r.text());return r.json();
-}
-async function sbInsert(t,d){
-  const r=await fetch(sbU(t),{method:'POST',headers:sbH(),body:JSON.stringify(Array.isArray(d)?d:[d])});
-  if(!r.ok)throw new Error(r.status);return r.json();
-}
-async function sbUpdate(t,f,d){
-  const p=new URLSearchParams();Object.entries(f).forEach(([k,v])=>p.append(k,v));
-  const r=await fetch(sbU(t,p.toString()),{method:'PATCH',headers:sbH(),body:JSON.stringify(d)});
-  if(!r.ok)throw new Error(r.status);return r.json();
-}
-async function sbDelete(t,f){
-  const p=new URLSearchParams();Object.entries(f).forEach(([k,v])=>p.append(k,v));
-  const r=await fetch(sbU(t,p.toString()),{method:'DELETE',headers:sbH()});
-  if(!r.ok)throw new Error(r.status);return true;
-}
-async function sbRpc(fn,body){
-  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbH(),body:JSON.stringify(body||{})});
-  if(!r.ok)throw new Error(r.status);
-}
-
-// ===== 상태 =====
-let posts=[];
-let curStatusFilter='all';
-let curCatFilter='all';
-
-// ===== 탭 =====
-function swTab(n){
-  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===n));
-  document.querySelectorAll('.pnl').forEach((p,i)=>p.classList.toggle('on',i===n));
-  if(n===0)loadPosts();
-  if(n===1){
-    const saved=localStorage.getItem('BOARD_MY_NAME')||'';
-    if(saved)document.getElementById('newAuthor').value=saved;
+window.MESDB=(function(){
+  const H=x=>Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},x||{});
+  async function rest(path,opt){
+    const o=opt||{};const r=await fetch(SB_URL+'/rest/v1/'+path,{method:o.method||'GET',headers:H(o.headers),body:o.body});
+    if(!r.ok){let m=await r.text();try{m=JSON.parse(m).message||m}catch(e){}throw new Error(m)}
+    const t=await r.text();return t?JSON.parse(t):null;
   }
-  if(n===2){
-    document.getElementById('cfgMyName').value=localStorage.getItem('BOARD_MY_NAME')||'';
-    renderMyPins();
+  const eq=m=>Object.entries(m).map(([k,v])=>k+'=eq.'+encodeURIComponent(v)).join('&');
+  const table=name=>({
+    select:q=>rest(name+'?'+(q||'select=*')),
+    insertOne:async row=>{const r=await rest(name+'?select=*',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify([row])});return Array.isArray(r)?r[0]:r},
+    /* 이미 있는 글 고치기: 키 칸으로 찾아 나머지 칸만 바꾼다 */
+    upsert:(row,key)=>{const b=Object.assign({},row);const v=b[key];delete b[key];return rest(name+'?'+eq({[key]:v}),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(b)})},
+    delete:m=>rest(name+'?'+eq(m),{method:'DELETE',headers:{'Prefer':'return=minimal'}})
+  });
+  const enc=p=>String(p).split('/').map(encodeURIComponent).join('/');
+  const K=v=>String(v||'').replace(/[^A-Za-z0-9._-]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
+  async function imgUpload(file,job,part){
+    if(!file)throw new Error('파일이 없습니다.');
+    if(!/^image\//.test(file.type||''))throw new Error('이미지 파일만 올릴 수 있습니다.');
+    if(file.size>8*1024*1024)throw new Error('이미지가 너무 큽니다 (8MB 이하).');
+    const ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path='parts/'+(K(job)||'common')+'/'+(K(part)||'part')+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'.'+ext;
+    const r=await fetch(SB_URL+'/storage/v1/object/mes-attach/'+enc(path),{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},body:file});
+    if(!r.ok)throw new Error((await r.text()).slice(0,120));
+    return SB_URL+'/storage/v1/object/public/mes-attach/'+enc(path);
   }
+  /* 로그인이 없는 게시판 — 요청자 이름은 이 기기에 기억해 둔다 */
+  const auth=()=>({name:localStorage.getItem('BOARD_MY_NAME')||''});
+  return {rest,table,imgUpload,auth};
+})();
+</script>
+<script>
+const T='mod_requests';
+let data=[],view=[],selId=null;
+const F=['req_id','req_date','requester','module','screen','category','priority','title','content','status','reply'];
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function msg(t){message.textContent=t}
+const today=()=>new Date().toLocaleDateString('sv-SE');
+function who(){try{const a=MESDB.auth();return a?.name||''}catch(e){return ''}}
+/* ── v326: 캡쳐 이미지 — 붙여넣기(Ctrl+V)·끌어놓기·파일선택 → 공용 그림 저장소(mes-attach)에 올리고 주소만 images 칸(JSON 배열)에 저장 ── */
+let IMGS=[];
+function imgRender(){
+  const box=$('imgBox');
+  box.querySelectorAll('.th').forEach(n=>n.remove());
+  const first=box.querySelector('.hint');
+  IMGS.forEach((u,i)=>{const d=document.createElement('div');d.className='th';d.title='클릭하면 원본을 새 창에서 봅니다';
+    d.innerHTML=`<img src="${esc(u)}" alt="첨부 ${i+1}"><span class="x" title="이 이미지 빼기">✕</span>`;
+    d.onclick=()=>window.open(u,'_blank');
+    d.querySelector('.x').onclick=e=>{e.stopPropagation();if(confirm('이 이미지를 요청에서 뺄까요? (저장을 눌러야 반영됩니다)')){IMGS.splice(i,1);imgRender()}};
+    box.insertBefore(d,first)});
+  $('imgHint').style.display=IMGS.length?'none':'';
 }
-
-// ===== 필터 =====
-function setFilter(el){
-  document.querySelectorAll('[data-f]').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on');curStatusFilter=el.dataset.f;renderList();
+async function imgAdd(files){
+  const list=[...(files||[])].filter(f=>/^image\//.test(f.type||''));
+  if(!list.length)return msg('이미지 파일이 아닙니다.');
+  if(!window.MESDB||!MESDB.imgUpload)return msg('그림 저장 모듈(mes_db.js)이 없습니다.');
+  for(const f of list){
+    const d=document.createElement('div');d.className='th up';d.innerHTML='<img alt="올리는 중">';d.querySelector('img').src=URL.createObjectURL(f);
+    $('imgBox').insertBefore(d,$('imgHint'));msg('이미지 올리는 중…');
+    try{const named=f.name&&f.name!=='image.png'?f:new File([f],'capture_'+Date.now()+'.'+((f.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:f.type});
+      const u=await MESDB.imgUpload(named,'modreq',selId?'req'+selId:'new');IMGS.push(u);msg(`이미지 ${IMGS.length}장 — [▣ 저장]을 눌러야 요청에 붙습니다.`)}
+    catch(e){msg('이미지 올리기 실패: '+String(e.message||e).slice(0,120));alert('이미지 올리기 실패: '+String(e.message||e).slice(0,200))}
+    finally{d.remove()}
+  }
+  imgRender();
 }
-function setCatFilter(el){
-  document.querySelectorAll('[data-c]').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on');curCatFilter=el.dataset.c;renderList();
+function imgParse(v){try{const a=typeof v==='string'?JSON.parse(v):v;return Array.isArray(a)?a.filter(Boolean):[]}catch(e){return []}}
+(function(){
+  const box=$('imgBox');
+  /* 붙여넣기: 이미지 칸이나 요청내용 칸에 포커스가 있을 때 Ctrl+V 로 그림이 오면 올린다 (글자 붙여넣기는 그대로) */
+  document.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));
+    if(!fs.length)return;const a=document.activeElement;
+    if(a===box||box.contains(a)||a===$('content')||a===$('title')||a===document.body){e.preventDefault();imgAdd(fs)}});
+  ['dragenter','dragover'].forEach(t=>box.addEventListener(t,e=>{e.preventDefault();box.classList.add('over')}));
+  ['dragleave','drop'].forEach(t=>box.addEventListener(t,e=>{e.preventDefault();box.classList.remove('over')}));
+  box.addEventListener('drop',e=>imgAdd(e.dataTransfer?.files));
+  $('imgFile').addEventListener('change',e=>{imgAdd(e.target.files);e.target.value=''});
+})();
+/* 부모 index 의 메뉴 구조로 모듈/화면 목록 채움 */
+function fillLists(){
+  const mods=["재고(본사)", "재고(1공장)", "재고(원영)", "금형부품 발주관리", "금형수리", "Tryout", "작업일보", "개선활동", "업무현황", "마스터", "수정요청 게시판", "기타"],screens=["금형부품 재고관리", "발주 / 외주현황 / 진행보고서", "수리의뢰", "수리진행", "이력조회·보고서출력", "Tryout 보고서", "생산일보", "개선활동 보고", "인원별 업무현황", "보안 마스터", "금형마스터", "수정요청 게시판", "메인 화면"];
+  $('module').innerHTML='<option></option>'+mods.map(m=>`<option>${esc(m)}</option>`).join('');
+  $('fmod').innerHTML='<option value="">전체</option>'+mods.map(m=>`<option>${esc(m)}</option>`).join('');
+  $('screens').innerHTML=[...new Set(screens)].map(s=>`<option value="${esc(s)}">`).join('');
 }
-
-// ===== 로드 =====
-async function loadPosts(){
-  const el=document.getElementById('postList');
-  el.innerHTML='<div class="loading-msg"><span class="spin-sm"></span>불러오는 중...</div>';
+async function load(){
   try{
-    posts=await sbSelect('board_post',{},'created_at.desc',200);
-    renderList();
+    const rows=await MESDB.table(T).select('select=*&order=req_id.desc&limit=1000');
+    data=rows||[];search();msg(`수정요청 ${data.length}건 조회`);
+  }catch(e){msg('조회 실패: '+e.message+' (mod_requests 표가 없으면 sql/mod_requests.sql 실행)')}
+}
+function search(){
+  const st=$('fst').value,mo=$('fmod').value,ca=$('fcat').value,kw=$('q').value.trim().toLowerCase(),hd=$('hideDone').checked;
+  view=data.filter(r=>(!st||r.status===st)&&(!mo||r.module===mo)&&(!ca||r.category===ca)&&!(hd&&!st&&r.status==='완료')
+    &&(!kw||[r.title,r.content,r.screen,r.requester,r.reply].some(v=>String(v??'').toLowerCase().includes(kw))));
+  render();
+}
+function render(){
+  tb.innerHTML=view.map((r,i)=>`<tr data-id="${r.req_id}" class="${r.req_id===selId?'sel':''}" onclick="pick(${r.req_id})">
+    <td class="c">${view.length-i}</td><td class="c">${esc(r.req_date)}</td><td>${esc(r.requester)}</td><td>${esc(r.module)}</td><td>${esc(r.screen)}</td><td class="c">${esc(r.category)}</td><td class="c pr ${esc(r.priority)}">${esc(r.priority)}</td><td title="${esc(r.title)}">${esc(r.title)}${imgParse(r.images).length?` <span title="이미지 ${imgParse(r.images).length}장" style="color:#4d8fcf">📎${imgParse(r.images).length}</span>`:''}</td><td class="c"><span class="st ${esc(r.status)}">${esc(r.status)}</span>${r.ai_state?`<span title="개발 담당: ${esc(AIT[r.ai_state]||r.ai_state)}" style="margin-left:2px">🤖</span>`:''}</td><td class="c">${r.replied_at?new Date(r.replied_at).toLocaleDateString('sv-SE'):''}</td></tr>`).join('');
+  countText.textContent=`${view.length} / ${data.length}건`;
+  const c=s=>data.filter(r=>r.status===s).length;
+  sum.innerHTML=['접수','검토','진행','완료','보류'].map(k=>
+    `<span class="${c(k)?'on':''}" title="${k} ${c(k)}건">${k}<b>${c(k)}</b></span>`).join('');
+}
+function pick(id){
+  selId=id;const r=data.find(x=>x.req_id===id);if(!r)return;
+  F.forEach(k=>{$(k).value=r[k]??''});
+  IMGS=imgParse(r.images);imgRender();   /* v326 */
+  dtitle.textContent=`요청 #${r.req_id}`;aiShow(r);
+  tb.querySelectorAll('tr').forEach(t=>t.classList.toggle('sel',Number(t.dataset.id)===id));
+}
+function fresh(){
+  selId=null;F.forEach(k=>$(k).value='');
+  IMGS=[];imgRender();   /* v326 */
+  $('req_date').value=today();$('status').value='접수';$('category').value='수정';$('priority').value='보통';$('requester').value=who();
+  dtitle.textContent='신규 요청';aiShow(null);tb.querySelectorAll('tr').forEach(t=>t.classList.remove('sel'));$('title').focus();
+}
+async function save(){
+  const t=$('title').value.trim();if(!t)return msg('제목을 입력하세요.');
+  try{const n=$('requester').value.trim();if(n)localStorage.setItem('BOARD_MY_NAME',n)}catch(e){}
+  const row={};F.forEach(k=>{if(k!=='req_id')row[k]=$(k).value===''?null:$(k).value});
+  row.images=IMGS.length?JSON.stringify(IMGS):null;   /* v326: 캡쳐 이미지 주소 목록 */
+  row.updated_at=new Date().toISOString();
+  const prev=selId?data.find(x=>x.req_id===selId):null;
+  if(row.reply&&(!prev||prev.reply!==row.reply||prev.status!==row.status))row.replied_at=new Date().toISOString();
+  if(row.status==='완료'&&!(prev&&prev.status==='완료'))row.replied_at=new Date().toISOString();
+  try{
+    if(selId){row.req_id=selId;await MESDB.table(T).upsert(row,'req_id')}
+    else{const ins=await MESDB.table(T).insertOne(row);selId=ins?.req_id??null;if(selId)ntfyNew(selId,row)}
+    await load();if(selId)pick(selId);msg(`#${selId} 저장했습니다.`);
   }catch(e){
-    el.innerHTML='<div class="empty"><div class="em-icon">⚠️</div>로드 실패: '+e.message+'<br><br><span style="font-size:10px;color:#888">설정 탭에서 테이블 생성을 먼저 해주세요</span></div>';
-  }
+    /* v326: images 칸이 아직 DB 에 없으면 안내 (sql_v326_mod_request_images.sql 한 번 실행) */
+    const m=String(e.message||e);
+    if(/images/.test(m)&&/column|schema|cache/i.test(m)){msg('저장 실패: DB 에 이미지 칸(images)이 없습니다.');alert('수정요청 표에 이미지 칸(images)이 아직 없습니다.\n개발 담당에게 알려 주세요.');return}
+    msg('저장 실패: '+m);alert('저장 실패: '+m.slice(0,200))}
 }
-
-function renderList(){
-  const el=document.getElementById('postList');
-  const q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
-  let list=posts;
-  if(curStatusFilter!=='all')list=list.filter(p=>p.status===curStatusFilter);
-  if(curCatFilter!=='all')list=list.filter(p=>p.category===curCatFilter);
-  if(q)list=list.filter(p=>(p.title||'').toLowerCase().includes(q)||(p.content||'').toLowerCase().includes(q)||(p.author||'').toLowerCase().includes(q));
-
-  if(!list.length){
-    el.innerHTML='<div class="empty"><div class="em-icon">📭</div>게시글이 없습니다</div>';
-    return;
-  }
-
-  el.innerHTML=list.map(p=>{
-    const catIcon={수정요청:'🔧',버그:'🐛',개선:'💡',공지:'📢',기타:'📎'}[p.category]||'📎';
-    const catCls={수정요청:'pb-req',버그:'pb-bug',개선:'pb-idea',공지:'pb-notice'}[p.category]||'pb-etc';
-    const stCls={대기:'ps-wait',진행중:'ps-prog',완료:'ps-done',보류:'ps-hold'}[p.status]||'ps-wait';
-    const stIcon={대기:'🟠',진행중:'🔵',완료:'🟢',보류:'⚪'}[p.status]||'🟠';
-    const kst=toKST(p.created_at);
-    const date=kst.date;
-    const time=kst.time;
-    const replies=p.replies?JSON.parse(p.replies):[];
-    const expanded=p._expanded;
-
-    let html='<div class="post" id="post-'+p.id+'">';
-    html+='<div class="post-hdr" onclick="togglePost('+p.id+')">';
-    html+='<div class="post-badge '+catCls+'">'+catIcon+'</div>';
-    html+='<div class="post-info">';
-    html+='<div class="post-title">'+esc(p.title||'(제목없음)')+'</div>';
-    html+='<div class="post-meta">';
-    html+='<span class="post-status '+stCls+'">'+stIcon+' '+(p.status||'대기')+'</span>';
-    html+='<span>'+esc(p.author||'익명')+'</span>';
-    html+='<span>'+date+' '+time+'</span>';
-    if(replies.length)html+='<span class="cnt-badge">💬'+replies.length+'</span>';
-    html+='</div></div></div>';
-
-    // 내용 (토글)
-    html+='<div class="post-body" style="display:'+(expanded?'block':'none')+'">'+esc(p.content||'')+'</div>';
-
-    // 댓글 (토글)
-    if(expanded&&replies.length){
-      html+='<div class="replies">';
-      replies.forEach(r=>{
-        // 기존 UTC로 저장된 댓글도 KST로 표시 (날짜 형식이면 변환, 아니면 원본)
-        const rTime=r.time?(toKST(r.time).full||r.time):'';
-        html+='<div class="reply"><div class="reply-hdr"><span class="reply-author">'+esc(r.author||'익명')+'</span><span class="reply-time">'+esc(rTime)+'</span></div><div class="reply-body">'+esc(r.text||'')+'</div></div>';
-      });
-      html+='</div>';
-    }
-
-    // 댓글입력 (토글)
-    if(expanded){
-      html+='<div class="reply-input"><input type="text" id="reply-'+p.id+'" placeholder="댓글 입력..."><button onclick="addReply('+p.id+')">등록</button></div>';
-    }
-
-    // 푸터
-    html+='<div class="post-footer" style="display:'+(expanded?'flex':'none')+'">';
-    html+='<button class="pf-status" onclick="openStatusPopup('+p.id+')">📌 상태</button>';
-    // 본인 PIN 해시가 이 폰에 있는 경우에만 수정 버튼 노출
-    const hasOwnerPin=!!localStorage.getItem('BOARD_POST_PIN_'+p.id);
-    if(hasOwnerPin){
-      html+='<button class="pf-edit" onclick="openEditPopup('+p.id+')" title="본인 PIN 필요">✏️ 수정</button>';
-    }
-    html+='<span style="flex:1"></span>';
-    if(hasOwnerPin){
-      html+='<button class="pf-del" onclick="deletePost('+p.id+')" title="본인 PIN으로 삭제">🗑 삭제</button>';
-    }else{
-      html+='<button class="pf-del" onclick="deletePost('+p.id+')" title="마스터 PIN 필요">🔒 🗑</button>';
-    }
-    html+='</div>';
-
-    html+='</div>';
-    return html;
-  }).join('');
+/* v407: [🤖 수정] — 이 요청을 개발 담당에게 넘긴다 (마스터·관리자만 · DB 에서도 막음).
+   누르면 알림(수정요청 새 글 규칙)이 가고, 관리자가 개발 담당에게 확인을 시키면 '요청' 글을 가져가 계획을 처리답변에 적고(승인대기), 관리자가 승인하면 코드를 고친 뒤 완료로 바꾼다. */
+const AIT={'요청':'수정 요청됨 — 관리자에게 알림을 보냈습니다 (개발 담당에게 「수정요청 확인해줘」라고 하면 검토 시작)','승인대기':'개발 담당이 검토함 — 관리자 승인을 기다리는 중 (처리답변 참고)','완료':'개발 담당이 수정을 반영했습니다','반려':'수정하지 않기로 했습니다 (처리답변 참고)'};
+function aiCan(){try{const a=MESDB.auth&&MESDB.auth();const r=a&&a.role;return r==='master'||r==='admin'}catch(e){return false}}
+function aiShow(r){
+  const b=$('aiBtn'),row=$('aiRow'),st=r&&r.ai_state;
+  b.style.display='none';   /* v417: [🤖 수정] 버튼은 쓰지 않는다 — [저장]하면 알림(개발 담당에 붙여 넣는 요청문)이 간다 */
+  b.textContent=st==='요청'?'🤖 수정 요청 취소':'🤖 수정';
+  b.title=st?(AIT[st]||st):'이 요청을 개발 담당에게 넘깁니다. 누르면 관리자에게 알림이 갑니다. (마스터·관리자만)';
+  row.style.display='none';   /* v409: 「개발 담당」 줄은 보이지 않게 (요청 — 버튼 글자와 목록의 🤖 로만 표시) */
+  if(st)$('aiInfo').textContent=(AIT[st]||st)+(r.ai_requested_by?` · 요청 ${r.ai_requested_by}`:'')+(r.ai_requested_at?` ${new Date(r.ai_requested_at).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'');
 }
-
-function togglePost(id){
-  const p=posts.find(x=>x.id===id);
-  if(p){p._expanded=!p._expanded;renderList()}
-}
-
-// ===== 작성 =====
-async function submitPost(){
-  const cat=document.getElementById('newCat').value;
-  const title=document.getElementById('newTitle').value.trim();
-  const content=document.getElementById('newContent').value.trim();
-  const author=document.getElementById('newAuthor').value.trim();
-  const ownerPin=document.getElementById('newOwnerPin').value.trim();
-  if(!title){showToast('제목을 입력하세요');return}
-  if(!content){showToast('내용을 입력하세요');return}
-  if(ownerPin && !/^\d{4}$/.test(ownerPin)){showToast('PIN은 4자리 숫자로 입력하세요');return}
-  const name=author||'익명';
-  localStorage.setItem('BOARD_MY_NAME',name);
-
+const aiPrompt=id=>`mm_main 수정요청 #${id} 처리해줘.\n- mm_main 수정요청 게시판(mod_requests) req_id=${id} 글의 제목·내용을 읽고, 첨부 이미지(images 칸의 그림 주소)를 직접 열어 보고 참고해.\n- 무엇을 어떻게 고칠지 계획을 먼저 보여 주고, 내가 승인하면 수정·확인 후 main 에 올리고 게시판을 완료 처리해.`;
+async function aiAsk(){
+  if(!selId)return msg('요청을 먼저 선택(저장)하세요.');
+  const r=data.find(x=>x.req_id===selId);if(!r)return;
+  const off=r.ai_state==='요청';
+  if(!off&&!confirm(`#${selId} "${r.title||''}"\n\n이 요청을 개발 담당에게 넘깁니다.\n개발 담당이 내용을 검토해 수정 계획을 알려 주고, 승인한 뒤에만 코드를 고칩니다.\n계속할까요?`))return;
   try{
-    const res=await sbInsert('board_post',{
-      category:cat,
-      title:title,
-      content:content,
-      author:name,
-      status:'대기',
-      replies:'[]'
-    });
-    // 본인 수정용 PIN 해시를 localStorage에 저장 (해당 폰에서만 수정 가능)
-    if(ownerPin && res && res[0] && res[0].id){
-      const h=await sha256(ownerPin);
-      localStorage.setItem('BOARD_POST_PIN_'+res[0].id,h);
-    }
-    // v1.8: 새 글 → ntfy(mm_main_Smart). 본문은 개발 담당에 그대로 붙여 넣는 요청문
-    const newId=res&&res[0]&&res[0].id;
-    if(cat==='공지')sendNtfy('[공지] '+title,'작성자: '+name+'\n\n'+content,'loudspeaker',3);
-    else sendNtfy('[수정요청] #'+(newId||'?')+' '+title,reqPrompt(newId,name,cat),NTFY_TAGS[cat],cat==='버그'?4:3);
-    showToast(ownerPin?'✅ 등록 완료 (본인 수정 가능)':'✅ 등록 완료');
-    document.getElementById('newTitle').value='';
-    document.getElementById('newContent').value='';
-    document.getElementById('newOwnerPin').value='';
-    swTab(0);
-  }catch(e){showToast('등록 실패: '+e.message)}
+    await MESDB.table(T).upsert({req_id:selId,ai_state:off?null:'요청',status:off?r.status:(r.status==='접수'?'검토':r.status),updated_at:new Date().toISOString()},'req_id');
+    await load();pick(selId);
+    /* v416: 알림(ntfy)과 같은 요청문을 이 기기의 클립보드에도 복사 — 개발 담당에 그대로 붙여 넣으면 된다 */
+    let cp=false;if(!off){try{await navigator.clipboard.writeText(aiPrompt(selId));cp=true}catch(e){}}
+    msg(off?`#${selId} 개발 담당 수정 요청을 취소했습니다.`:`#${selId} 개발 담당 수정 요청 등록 · 알림 전송`+(cp?' · 요청문을 복사했습니다 (개발 담당에 붙여 넣기)':' · 알림의 문구를 복사해 개발 담당에 붙여 넣으세요'));
+  }catch(e){const m=String(e.message||e);msg('요청 실패: '+m.slice(0,140));
+    if(/ai_state/.test(m)&&/column|schema|cache/i.test(m))alert('DB 에 개발 담당 요청 칸(ai_state)이 없습니다. sql_v407_modreq_ai.sql 을 실행하세요.')}
 }
-
-// ===== ntfy 푸시 알림 (v1.8) =====
-// 새 글을 등록하면 ntfy 토픽 mm_main_Smart 로 알림. 알림 본문은 개발 담당에 그대로 붙여 넣는 요청문이다.
-// 알림 전송이 실패해도 게시판 등록에는 영향 없음.
+/* 새 글을 [저장]하면 ntfy 로 알림. 본문은 개발 담당에 그대로 붙여 넣는 요청문 (글 내용은 넣지 않는다).
+   알림이 실패해도 글 저장은 막지 않는다. */
 const NTFY_TOPIC='mm_main_Smart';
-const NTFY_TAGS={'수정요청':'wrench','버그':'bug','개선':'bulb','공지':'loudspeaker','기타':'paperclip'};
-function reqPrompt(id,name,cat){
-  return 'mm_main 수정요청 #'+id+' 처리해줘.'
-    +'\n- mm_main 수정요청 게시판(board_post) id='+id+' 글의 제목·내용을 읽고 참고해.'
-    +'\n- 무엇을 어떻게 고칠지 계획을 먼저 보여 주고, 내가 승인하면 수정·확인 후 main 에 올리고 게시판을 완료 처리해.'
-    +'\n('+[name,cat].filter(Boolean).join(' · ')+')';
-}
-function sendNtfy(title,message,tag,priority){
+function ntfyNew(id,row){
   try{
-    const q=new URLSearchParams({title:String(title).slice(0,120),tags:tag||'memo',priority:String(priority||3),click:location.origin+location.pathname});
-    fetch('https://ntfy.sh/'+NTFY_TOPIC+'?'+q.toString(),{method:'POST',body:String(message).slice(0,1500)})
-      .then(r=>{if(!r.ok)console.warn('ntfy 전송 실패: HTTP '+r.status)})
-      .catch(e=>console.warn('ntfy 전송 실패:',e.message));
+    const info=[row.requester,[row.module,row.screen].filter(Boolean).join(' '),row.category,row.priority,row.images?'이미지 첨부':''].filter(Boolean).join(' · ');
+    const q=new URLSearchParams({title:'[수정요청] #'+id+' '+String(row.title||'(제목 없음)').slice(0,100),tags:'memo',priority:row.priority==='높음'?'4':'3',click:location.origin+location.pathname});
+    fetch('https://ntfy.sh/'+NTFY_TOPIC+'?'+q.toString(),{method:'POST',body:aiPrompt(id)+(info?'\n('+info+')':'')})
+      .then(r=>{if(!r.ok)console.warn('ntfy 전송 실패: HTTP '+r.status)}).catch(e=>console.warn('ntfy 전송 실패:',e.message));
   }catch(e){console.warn('ntfy 전송 실패:',e.message)}
 }
-
-// ===== 댓글 =====
-async function addReply(postId){
-  const inp=document.getElementById('reply-'+postId);
-  const text=(inp?inp.value:'').trim();
-  if(!text){showToast('댓글을 입력하세요');return}
-  const author=localStorage.getItem('BOARD_MY_NAME')||'익명';
-  const timeStr=toKST(new Date()).full;
-
-  const p=posts.find(x=>x.id===postId);
-  if(!p)return;
-  const replies=p.replies?JSON.parse(p.replies):[];
-  replies.push({author,text,time:timeStr});
-
-  try{
-    await sbUpdate('board_post',{id:'eq.'+postId},{replies:JSON.stringify(replies)});
-    p.replies=JSON.stringify(replies);
-    renderList();
-    showToast('💬 댓글 등록');
-  }catch(e){showToast('실패: '+e.message)}
-}
-
-// ===== 상태 변경 =====
-function openStatusPopup(id){
-  document.getElementById('statusPostId').value=id;
-  document.getElementById('statusPopup').classList.add('show');
-}
-function closeStatusPopup(){document.getElementById('statusPopup').classList.remove('show')}
-
-async function changeStatus(status){
-  const id=document.getElementById('statusPostId').value;
-  if(!id)return;
-  try{
-    await sbUpdate('board_post',{id:'eq.'+id},{status});
-    const p=posts.find(x=>x.id==id);
-    if(p)p.status=status;
-    closeStatusPopup();
-    renderList();
-    showToast('📌 '+status+'로 변경');
-  }catch(e){showToast('실패: '+e.message)}
-}
-
-// ===== 마스터 PIN 검증 (SHA-256) =====
+/* 삭제는 마스터 PIN (SHA-256 비교) */
 const MASTER_PIN_HASH='ed946f65d2c785d90e827c5ffd879ce3b49c68d4c88013074176a7e73bc58bcf';
-async function sha256(text){
-  const buf=new TextEncoder().encode(text);
-  const hash=await crypto.subtle.digest('SHA-256',buf);
-  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+async function masterPin(){
+  const pin=prompt('삭제는 마스터 PIN이 필요합니다.\n4자리 PIN을 입력하세요:');if(pin===null)return false;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin));
+    const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(h!==MASTER_PIN_HASH){msg('PIN 이 맞지 않습니다.');return false}return true}
+  catch(e){msg('PIN 확인 오류: '+e.message);return false}
 }
-async function verifyMasterPin(){
-  const pin=prompt('🔐 삭제는 마스터 PIN이 필요합니다.\n4자리 PIN을 입력하세요:');
-  if(pin===null)return false;
-  if(!/^\d{4}$/.test(pin)){showToast('4자리 숫자를 입력하세요');return false}
-  try{
-    const h=await sha256(pin);
-    if(h!==MASTER_PIN_HASH){showToast('❌ PIN 불일치');return false}
-    return true;
-  }catch(e){showToast('PIN 검증 오류: '+e.message);return false}
+function setStatus(s){if(!selId)return msg('요청을 먼저 선택하세요.');$('status').value=s;if(!$('reply').value.trim())$('reply').value='처리 완료';save()}
+async function remove(){
+  if(!selId)return msg('삭제할 요청을 선택하세요.');if(!await masterPin())return;if(!confirm(`#${selId} 요청을 삭제하시겠습니까?`))return;
+  try{await MESDB.table(T).delete({req_id:selId});selId=null;await load();fresh();msg('삭제했습니다.')}catch(e){msg('삭제 실패: '+e.message)}
 }
-
-// ===== 본인 PIN 검증 (작성자만 수정 가능) =====
-// 작성 시 이 폰에 저장된 PIN 해시와 일치하거나, 마스터 PIN이면 통과
-async function verifyOwnerPin(postId){
-  const stored=localStorage.getItem('BOARD_POST_PIN_'+postId);
-  if(!stored){
-    showToast('❌ 이 폰에서 작성한 글이 아닙니다');
-    return false;
-  }
-  const pin=prompt('🔑 작성 시 입력한 4자리 PIN을 입력하세요:\n(마스터 PIN도 가능)');
-  if(pin===null)return false;
-  if(!/^\d{4}$/.test(pin)){showToast('4자리 숫자를 입력하세요');return false}
-  try{
-    const h=await sha256(pin);
-    if(h===stored)return true;
-    if(h===MASTER_PIN_HASH)return true; // 마스터 PIN으로도 통과
-    showToast('❌ PIN 불일치');
-    return false;
-  }catch(e){showToast('PIN 검증 오류: '+e.message);return false}
+function exportCsv(){
+  const H=['번호','요청일','요청자','모듈','화면','구분','우선순위','제목','요청내용','상태','처리답변','처리일'];
+  const out=[H,...view.map(r=>[r.req_id,r.req_date,r.requester,r.module,r.screen,r.category,r.priority,r.title,r.content,r.status,r.reply,r.replied_at?new Date(r.replied_at).toLocaleString('sv-SE'):''])];
+  const csv='\ufeff'+out.map(a=>a.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='mod_requests_'+today()+'.csv';a.click();URL.revokeObjectURL(a.href);
 }
-
-// ===== 수정 모달 =====
-async function openEditPopup(id){
-  if(!await verifyOwnerPin(id))return;
-  const p=posts.find(x=>x.id==id);
-  if(!p){showToast('게시글을 찾을 수 없습니다');return}
-  document.getElementById('editPostId').value=id;
-  document.getElementById('editCat').value=p.category||'수정요청';
-  document.getElementById('editTitle').value=p.title||'';
-  document.getElementById('editContent').value=p.content||'';
-  document.getElementById('editPopup').classList.add('show');
-}
-function closeEditPopup(){document.getElementById('editPopup').classList.remove('show')}
-
-async function saveEdit(){
-  const id=document.getElementById('editPostId').value;
-  const cat=document.getElementById('editCat').value;
-  const title=document.getElementById('editTitle').value.trim();
-  const content=document.getElementById('editContent').value.trim();
-  if(!id)return;
-  if(!title){showToast('제목을 입력하세요');return}
-  if(!content){showToast('내용을 입력하세요');return}
-  try{
-    await sbUpdate('board_post',{id:'eq.'+id},{category:cat,title:title,content:content});
-    const p=posts.find(x=>x.id==id);
-    if(p){p.category=cat;p.title=title;p.content=content}
-    closeEditPopup();
-    renderList();
-    showToast('✏️ 수정 완료');
-  }catch(e){showToast('수정 실패: '+e.message)}
-}
-
-// ===== 삭제 =====
-// 본인 PIN(이 폰에서 작성한 글) OR 마스터 PIN으로 삭제 가능
-async function deletePost(id){
-  const hasOwnerPin=!!localStorage.getItem('BOARD_POST_PIN_'+id);
-  let ok=false;
-  if(hasOwnerPin){
-    // 본인이 작성한 글: 본인 PIN 또는 마스터 PIN
-    ok=await verifyOwnerPin(id);
-  }else{
-    // 다른 폰에서 작성된 글: 마스터 PIN만
-    ok=await verifyMasterPin();
-  }
-  if(!ok)return;
-  if(!confirm('이 글을 삭제할까요?'))return;
-  try{
-    await sbDelete('board_post',{id:'eq.'+id});
-    posts=posts.filter(p=>p.id!==id);
-    localStorage.removeItem('BOARD_POST_PIN_'+id);
-    renderList();
-    showToast('🗑 삭제됨');
-  }catch(e){showToast('실패: '+e.message)}
-}
-
-// ===== 테이블 생성 =====
-async function createTable(){
-  const st=document.getElementById('cfgStatus');
-  st.textContent='생성 중...';st.style.color='#1565c0';
-  const sql=`
-CREATE TABLE IF NOT EXISTS board_post (
-  id BIGSERIAL PRIMARY KEY,
-  category TEXT DEFAULT '수정요청',
-  title TEXT NOT NULL,
-  content TEXT,
-  author TEXT DEFAULT '익명',
-  status TEXT DEFAULT '대기',
-  replies JSONB DEFAULT '[]',
-  created_at TIMESTAMPTZ DEFAULT now()
-);
-ALTER TABLE board_post ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "board_all" ON board_post;
-CREATE POLICY "board_all" ON board_post FOR ALL USING (true) WITH CHECK (true);
-  `;
-  try{
-    const r=await fetch(SB_URL+'/rest/v1/rpc/exec_sql',{method:'POST',headers:sbH(),body:JSON.stringify({query:sql})});
-    if(!r.ok){
-      // RPC 없으면 직접 안내
-      st.innerHTML='⚠ Supabase Dashboard → SQL Editor에서 아래 SQL을 실행하세요:<br><textarea style="width:100%;height:120px;font-size:10px;margin-top:6px;font-family:monospace" readonly>'+sql.trim()+'</textarea>';
-      st.style.color='#e65100';
-      return;
-    }
-    st.textContent='✅ 테이블 생성 완료';st.style.color='#2e7d32';
-  }catch(e){
-    st.innerHTML='⚠ Supabase Dashboard → SQL Editor에서 실행:<br><textarea style="width:100%;height:120px;font-size:10px;margin-top:6px;font-family:monospace" readonly>'+sql.trim()+'</textarea>';
-    st.style.color='#e65100';
-  }
-}
-
-// ===== 통계 =====
-async function loadStats(){
-  const el=document.getElementById('statsInfo');
-  try{
-    const all=await sbSelect('board_post',{},'',500);
-    const wait=all.filter(p=>p.status==='대기').length;
-    const prog=all.filter(p=>p.status==='진행중').length;
-    const done=all.filter(p=>p.status==='완료').length;
-    const hold=all.filter(p=>p.status==='보류').length;
-    el.innerHTML='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">'+
-      '<div style="padding:10px;background:#fff3e0;border-radius:8px"><div style="font-size:20px;font-weight:800;color:#e65100">'+wait+'</div><div style="font-size:10px;color:#888">대기</div></div>'+
-      '<div style="padding:10px;background:#e3f2fd;border-radius:8px"><div style="font-size:20px;font-weight:800;color:#1565c0">'+prog+'</div><div style="font-size:10px;color:#888">진행</div></div>'+
-      '<div style="padding:10px;background:#e8f5e9;border-radius:8px"><div style="font-size:20px;font-weight:800;color:#2e7d32">'+done+'</div><div style="font-size:10px;color:#888">완료</div></div>'+
-      '<div style="padding:10px;background:#f5f5f5;border-radius:8px"><div style="font-size:20px;font-weight:800;color:#888">'+hold+'</div><div style="font-size:10px;color:#888">보류</div></div>'+
-    '</div><div style="text-align:center;font-size:11px;color:#888;margin-top:8px">총 '+all.length+'건</div>';
-  }catch(e){el.innerHTML='<div class="empty">조회 실패: '+e.message+'</div>'}
-}
-
-// ===== 설정 =====
-function saveMyName(){
-  localStorage.setItem('BOARD_MY_NAME',document.getElementById('cfgMyName').value.trim());
-}
-
-// 이 폰에 저장된 본인 수정용 PIN 목록 표시
-function renderMyPins(){
-  const el=document.getElementById('myPinList');
-  if(!el)return;
-  const keys=[];
-  for(let i=0;i<localStorage.length;i++){
-    const k=localStorage.key(i);
-    if(k && k.startsWith('BOARD_POST_PIN_'))keys.push(k.replace('BOARD_POST_PIN_',''));
-  }
-  if(!keys.length){
-    el.innerHTML='<span style="color:#bbb">저장된 본인 PIN이 없습니다</span>';
-    return;
-  }
-  let html='<div style="background:#f9f9f9;padding:8px;border-radius:6px;max-height:200px;overflow-y:auto">';
-  keys.forEach(id=>{
-    const p=posts.find(x=>String(x.id)===id);
-    const title=p?esc(p.title):'(글을 찾을 수 없음 / 삭제됨)';
-    html+='<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #eee">';
-    html+='<span style="flex:1;font-size:11px;color:#444">#'+id+' '+title+'</span>';
-    html+='<button onclick="removeMyPin(\''+id+'\')" style="padding:3px 8px;border:none;border-radius:5px;background:#ffebee;color:#c62828;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit">삭제</button>';
-    html+='</div>';
-  });
-  html+='</div>';
-  el.innerHTML=html;
-}
-function removeMyPin(id){
-  if(!confirm('이 글의 본인 PIN을 폐기하시겠습니까?\n(이후 본인 수정 불가)'))return;
-  localStorage.removeItem('BOARD_POST_PIN_'+id);
-  renderMyPins();renderList();
-  showToast('🗑 PIN 폐기됨');
-}
-function clearAllMyPins(){
-  if(!confirm('이 폰에 저장된 모든 본인 PIN을 폐기하시겠습니까?\n(이후 어떤 글도 본인 수정 불가)'))return;
-  const keys=[];
-  for(let i=0;i<localStorage.length;i++){
-    const k=localStorage.key(i);
-    if(k && k.startsWith('BOARD_POST_PIN_'))keys.push(k);
-  }
-  keys.forEach(k=>localStorage.removeItem(k));
-  renderMyPins();renderList();
-  showToast('🗑 모든 PIN 폐기됨 ('+keys.length+'개)');
-}
-
-// ===== 유틸 =====
-function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-
-// UTC ISO 문자열 또는 Date를 한국시간(KST, UTC+9)으로 변환
-// 반환: {date:'2026-05-21', time:'18:30', full:'2026-05-21 18:30'}
-function toKST(input){
-  let d;
-  if(input instanceof Date){d=input}
-  else if(typeof input==='string' && input){
-    // Supabase TIMESTAMPTZ는 'YYYY-MM-DD HH:MM:SS+00' 또는 ISO 형식
-    let s=input.trim();
-    // 공백을 T로 (ISO 형식화)
-    s=s.replace(' ','T');
-    // '+00' / '-00' → '+00:00' (Safari 등 호환)
-    s=s.replace(/([+-])(\d{2})$/,'$1$2:00');
-    // 타임존 표시가 없으면 UTC로 강제 해석
-    if(!/[Zz]|[+-]\d{2}:?\d{2}$/.test(s)){
-      s=s+'Z';
-    }
-    d=new Date(s);
-  }else{return{date:'',time:'',full:''}}
-  if(isNaN(d.getTime()))return{date:'',time:'',full:''};
-  // UTC+9 (KST)로 변환
-  const kst=new Date(d.getTime()+9*60*60*1000);
-  const y=kst.getUTCFullYear();
-  const m=String(kst.getUTCMonth()+1).padStart(2,'0');
-  const day=String(kst.getUTCDate()).padStart(2,'0');
-  const hh=String(kst.getUTCHours()).padStart(2,'0');
-  const mm=String(kst.getUTCMinutes()).padStart(2,'0');
-  return{date:y+'-'+m+'-'+day,time:hh+':'+mm,full:y+'-'+m+'-'+day+' '+hh+':'+mm};
-}
-let tt;function showToast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2000)}
-
-// ===== 초기화 =====
-loadPosts();
+['fst','fmod','fcat','hideDone'].forEach(id=>$(id).addEventListener('change',search));
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+window.MES={search,add:fresh,delete:remove,save,exportCsv,setMessage:msg};
+fillLists();fresh();load();
 </script>
-</body>
-</html>
+</body></html>
