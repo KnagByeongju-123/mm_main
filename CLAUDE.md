@@ -1,4 +1,4 @@
-# GI MES (mm_main) 작업 지침
+# mm_main 작업 지침
 
 정적 HTML/JS + Supabase. GitHub Pages(`knagbyeongju-123.github.io/mm_main`)로 공개 배포되는 저장소다.
 
@@ -8,10 +8,10 @@
 - 사용자에게는 쉬운 한국어로 설명한다 (비개발자도 알 수 있게).
 - 수정이 끝나고 확인되면 묻지 않고 `main` 까지 올린다.
 - 개발 도구(AI) 이름은 화면·알림·게시판 답변·주석·커밋 기록 어디에도 적지 않는다. 필요하면 「개발 담당」, 게시판 답변 머리말은 `[검토]`.
-  커밋은 `git -c user.name="GI MES" -c user.email="gi-mes@users.noreply.github.com" commit …` 로 하고, 메시지 끝에 작성 도구 표시 줄을 넣지 않는다.
+  커밋은 `git -c user.name="MM MES" -c user.email="mm-mes@users.noreply.github.com" commit …` 로 하고, 메시지 끝에 작성 도구 표시 줄을 넣지 않는다.
 - 저장소가 공개이므로 비밀번호·직원 개인정보는 어떤 파일에도 적지 않는다.
 
-## 수정요청 게시판 → 개발 담당 ("GI MES 수정요청 #번호 처리해줘")
+## 수정요청 게시판 → 개발 담당 ("mm_main 수정요청 #번호 처리해줘")
 
 `board.html` 에서 새 글을 등록하면 ntfy 토픽 `GI_Smart` 로 알림이 가고, 알림 본문이 곧 개발 담당에 붙여 넣는 요청문이다 (v1.8).
 게시판 자료는 Supabase 표 `board_post` (id, category, title, content, author, status, replies, created_at).

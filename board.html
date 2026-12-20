@@ -420,7 +420,7 @@ async function submitPost(){
 const NTFY_TOPIC='GI_Smart';
 const NTFY_TAGS={'수정요청':'wrench','버그':'bug','개선':'bulb','공지':'loudspeaker','기타':'paperclip'};
 function reqPrompt(id,name,cat){
-  return 'GI MES 수정요청 #'+id+' 처리해줘.'
+  return 'mm_main 수정요청 #'+id+' 처리해줘.'
     +'\n- mm_main 수정요청 게시판(board_post) id='+id+' 글의 제목·내용을 읽고 참고해.'
     +'\n- 무엇을 어떻게 고칠지 계획을 먼저 보여 주고, 내가 승인하면 수정·확인 후 main 에 올리고 게시판을 완료 처리해.'
     +'\n('+[name,cat].filter(Boolean).join(' · ')+')';
