@@ -135,8 +135,8 @@ textarea.fld.reply{min-height:80px;background:#f6fbf6}
 </div>
 <script>
 /* DB 연결 (이 화면 전용 간단판) — Supabase REST + 그림 저장소(mes-attach) */
-const SB_URL='https://xrmwfsuitikqibwqxede.supabase.co';
-const SB_KEY='sb_publishable_0mgJ2cQeYpIDcfJi_9p4pA_dlaknATN';
+const SB_URL='https://jgvikmakenpllwxwdugk.supabase.co';
+const SB_KEY='sb_publishable_sKp-6nz2PQ9LxQ5pF-nYkg_YwoEJN6S';
 window.MESDB=(function(){
   const H=x=>Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},x||{});
   async function rest(path,opt){
@@ -170,7 +170,7 @@ window.MESDB=(function(){
 })();
 </script>
 <script>
-const T='mod_requests';
+const T='mm_mod_requests';
 let data=[],view=[],selId=null;
 const F=['req_id','req_date','requester','module','screen','category','priority','title','content','status','reply'];
 const $=id=>document.getElementById(id);
@@ -199,7 +199,7 @@ async function imgAdd(files){
     const d=document.createElement('div');d.className='th up';d.innerHTML='<img alt="올리는 중">';d.querySelector('img').src=URL.createObjectURL(f);
     $('imgBox').insertBefore(d,$('imgHint'));msg('이미지 올리는 중…');
     try{const named=f.name&&f.name!=='image.png'?f:new File([f],'capture_'+Date.now()+'.'+((f.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:f.type});
-      const u=await MESDB.imgUpload(named,'modreq',selId?'req'+selId:'new');IMGS.push(u);msg(`이미지 ${IMGS.length}장 — [▣ 저장]을 눌러야 요청에 붙습니다.`)}
+      const u=await MESDB.imgUpload(named,'modreq_mm',selId?'req'+selId:'new');IMGS.push(u);msg(`이미지 ${IMGS.length}장 — [▣ 저장]을 눌러야 요청에 붙습니다.`)}
     catch(e){msg('이미지 올리기 실패: '+String(e.message||e).slice(0,120));alert('이미지 올리기 실패: '+String(e.message||e).slice(0,200))}
     finally{d.remove()}
   }
@@ -228,7 +228,7 @@ async function load(){
   try{
     const rows=await MESDB.table(T).select('select=*&order=req_id.desc&limit=1000');
     data=rows||[];search();msg(`수정요청 ${data.length}건 조회`);
-  }catch(e){msg('조회 실패: '+e.message+' (mod_requests 표가 없으면 sql/mod_requests.sql 실행)')}
+  }catch(e){msg('조회 실패: '+e.message+' (mm_mod_requests 표가 없으면 sql/mod_requests.sql 실행)')}
 }
 function search(){
   const st=$('fst').value,mo=$('fmod').value,ca=$('fcat').value,kw=$('q').value.trim().toLowerCase(),hd=$('hideDone').checked;
@@ -288,7 +288,7 @@ function aiShow(r){
   row.style.display='none';   /* v409: 「개발 담당」 줄은 보이지 않게 (요청 — 버튼 글자와 목록의 🤖 로만 표시) */
   if(st)$('aiInfo').textContent=(AIT[st]||st)+(r.ai_requested_by?` · 요청 ${r.ai_requested_by}`:'')+(r.ai_requested_at?` ${new Date(r.ai_requested_at).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'');
 }
-const aiPrompt=id=>`mm_main 수정요청 #${id} 처리해줘.\n- mm_main 수정요청 게시판(mod_requests) req_id=${id} 글의 제목·내용을 읽고, 첨부 이미지(images 칸의 그림 주소)를 직접 열어 보고 참고해.\n- 무엇을 어떻게 고칠지 계획을 먼저 보여 주고, 내가 승인하면 수정·확인 후 main 에 올리고 게시판을 완료 처리해.`;
+const aiPrompt=id=>`mm_main 수정요청 #${id} 처리해줘.\n- mm_main 수정요청 게시판(mm_mod_requests) req_id=${id} 글의 제목·내용을 읽고, 첨부 이미지(images 칸의 그림 주소)를 직접 열어 보고 참고해.\n- 무엇을 어떻게 고칠지 계획을 먼저 보여 주고, 내가 승인하면 수정·확인 후 main 에 올리고 게시판을 완료 처리해.`;
 async function aiAsk(){
   if(!selId)return msg('요청을 먼저 선택(저장)하세요.');
   const r=data.find(x=>x.req_id===selId);if(!r)return;
@@ -332,7 +332,7 @@ function exportCsv(){
   const H=['번호','요청일','요청자','모듈','화면','구분','우선순위','제목','요청내용','상태','처리답변','처리일'];
   const out=[H,...view.map(r=>[r.req_id,r.req_date,r.requester,r.module,r.screen,r.category,r.priority,r.title,r.content,r.status,r.reply,r.replied_at?new Date(r.replied_at).toLocaleString('sv-SE'):''])];
   const csv='\ufeff'+out.map(a=>a.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='mod_requests_'+today()+'.csv';a.click();URL.revokeObjectURL(a.href);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='mm_mod_requests_'+today()+'.csv';a.click();URL.revokeObjectURL(a.href);
 }
 ['fst','fmod','fcat','hideDone'].forEach(id=>$(id).addEventListener('change',search));
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});

@@ -15,10 +15,10 @@
 
 `board.html` (v2.0, iptk 방식: 왼쪽 목록 + 오른쪽 상세) 에서 새 글을 [저장]하면 ntfy 토픽 `mm_main_Smart` 로 알림이 가고,
 알림 본문이 곧 개발 담당에 붙여 넣는 요청문이다.
-게시판 자료는 Supabase 표 `mod_requests`
+게시판 자료는 Supabase 프로젝트 ETC(`jgvikmakenpllwxwdugk`, SCM_Smart 와 같은 DB — 다른 화면들의 DB 와 다르다)의 표 `mm_mod_requests`
 (req_id, req_date, requester, module, screen, category, priority, title, content, images, status, reply, replied_at).
-상태값은 `접수` · `검토` · `진행` · `완료` · `보류`. 표·그림 저장소 준비 SQL 은 `sql/mod_requests.sql`.
-(예전 표 `board_post` 는 더 쓰지 않는다 — 공지 외의 글은 위 SQL 이 옮긴다.)
+상태값은 `접수` · `검토` · `진행` · `완료` · `보류`. 표 준비 SQL 은 `sql/mm_mod_requests.sql`.
+(같은 DB 의 `mod_requests` 는 SCM_Smart 게시판 표이므로 건드리지 않는다. 예전 표 `board_post` 는 더 쓰지 않는다.)
 
 1. `req_id=번호` 글을 읽는다 (화면이 쓰는 공개 주소·키로 REST 조회). 이미 `완료` 면 알리고 진행할지 묻는다.
    - **첨부 이미지**: `images` 칸은 그림 주소 목록(JSON 배열, Supabase 저장소 `mes-attach` 공개 주소)이다.
