@@ -13,7 +13,7 @@
 
 ## 수정요청 게시판 → 개발 담당 ("mm_main 수정요청 #번호 처리해줘")
 
-`board.html` 에서 새 글을 등록하면 ntfy 토픽 `GI_Smart` 로 알림이 가고, 알림 본문이 곧 개발 담당에 붙여 넣는 요청문이다 (v1.8).
+`board.html` 에서 새 글을 등록하면 ntfy 토픽 `mm_main_Smart` 로 알림이 가고, 알림 본문이 곧 개발 담당에 붙여 넣는 요청문이다 (v1.8, 토픽은 v1.9 에서 변경).
 게시판 자료는 Supabase 표 `board_post` (id, category, title, content, author, status, replies, created_at).
 상태값은 `대기` · `진행중` · `완료` · `보류`. 댓글은 `replies` (JSON 배열: author, text, time).
 
