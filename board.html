@@ -322,13 +322,14 @@ async function aiAsk(){
   }catch(e){const m=String(e.message||e);msg('요청 실패: '+m.slice(0,140));
     if(/ai_state/.test(m)&&/column|schema|cache/i.test(m))alert('DB 에 개발 담당 요청 칸(ai_state)이 없습니다. sql_v407_modreq_ai.sql 을 실행하세요.')}
 }
-/* 새 글을 [저장]하면 ntfy 로 알림. 본문은 개발 담당에 그대로 붙여 넣는 요청문 (글 내용은 넣지 않는다).
+/* 알림을 누르면 요청문이 채워진 새 작업 화면이 열린다 (자동 실행 아님 — [보내기]를 눌러야 시작).
+   새 글을 [저장]하면 ntfy 로 알림. 본문은 개발 담당에 그대로 붙여 넣는 요청문 (글 내용은 넣지 않는다).
    알림이 실패해도 글 저장은 막지 않는다. */
 const NTFY_TOPIC='mm_main_Smart';
 function ntfyNew(id,row){
   try{
     const info=[row.requester,[row.module,row.screen].filter(Boolean).join(' '),row.category,row.priority,row.images?'파일 첨부':''].filter(Boolean).join(' · ');
-    const q=new URLSearchParams({title:'[수정요청] #'+id+' '+String(row.title||'(제목 없음)').slice(0,100),tags:'memo',priority:row.priority==='높음'?'4':'3',click:location.origin+location.pathname});
+    const q=new URLSearchParams({title:'[수정요청] #'+id+' '+String(row.title||'(제목 없음)').slice(0,100),tags:'memo',priority:row.priority==='높음'?'4':'3',click:'https://claude.ai/code/new?repo=KnagByeongju-123/mm_main&q='+encodeURIComponent(aiPrompt(id))});
     fetch('https://ntfy.sh/'+NTFY_TOPIC+'?'+q.toString(),{method:'POST',body:aiPrompt(id)+(info?'\n('+info+')':'')})
       .then(r=>{if(!r.ok)console.warn('ntfy 전송 실패: HTTP '+r.status)}).catch(e=>console.warn('ntfy 전송 실패:',e.message));
   }catch(e){console.warn('ntfy 전송 실패:',e.message)}
