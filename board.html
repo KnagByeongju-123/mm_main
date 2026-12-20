@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>수정요청 게시판 v1.6</title>
+  <title>수정요청 게시판 v1.8</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
     *{box-sizing:border-box;margin:0;padding:0}
@@ -75,7 +75,7 @@
 <body>
 <div class="hdr">
   <button class="home-btn" onclick="location.href='index.html'">🏠</button>
-  <h1>📝 수정요청 게시판 <span style="font-size:10px;opacity:0.7;font-weight:600">v1.6</span></h1>
+  <h1>📝 수정요청 게시판 <span style="font-size:10px;opacity:0.7;font-weight:600">v1.8</span></h1>
   <p>시스템 개선요청 · 버그신고 · 공지사항</p>
 </div>
 
@@ -402,12 +402,36 @@ async function submitPost(){
       const h=await sha256(ownerPin);
       localStorage.setItem('BOARD_POST_PIN_'+res[0].id,h);
     }
+    // v1.8: 새 글 → ntfy(GI_Smart). 본문은 개발 담당에 그대로 붙여 넣는 요청문
+    const newId=res&&res[0]&&res[0].id;
+    if(cat==='공지')sendNtfy('[공지] '+title,'작성자: '+name+'\n\n'+content,'loudspeaker',3);
+    else sendNtfy('[수정요청] #'+(newId||'?')+' '+title,reqPrompt(newId,name,cat),NTFY_TAGS[cat],cat==='버그'?4:3);
     showToast(ownerPin?'✅ 등록 완료 (본인 수정 가능)':'✅ 등록 완료');
     document.getElementById('newTitle').value='';
     document.getElementById('newContent').value='';
     document.getElementById('newOwnerPin').value='';
     swTab(0);
   }catch(e){showToast('등록 실패: '+e.message)}
+}
+
+// ===== ntfy 푸시 알림 (v1.8) =====
+// 새 글을 등록하면 ntfy 토픽 GI_Smart 로 알림. 알림 본문은 개발 담당에 그대로 붙여 넣는 요청문이다.
+// 알림 전송이 실패해도 게시판 등록에는 영향 없음.
+const NTFY_TOPIC='GI_Smart';
+const NTFY_TAGS={'수정요청':'wrench','버그':'bug','개선':'bulb','공지':'loudspeaker','기타':'paperclip'};
+function reqPrompt(id,name,cat){
+  return 'GI MES 수정요청 #'+id+' 처리해줘.'
+    +'\n- mm_main 수정요청 게시판(board_post) id='+id+' 글의 제목·내용을 읽고 참고해.'
+    +'\n- 무엇을 어떻게 고칠지 계획을 먼저 보여 주고, 내가 승인하면 수정·확인 후 main 에 올리고 게시판을 완료 처리해.'
+    +'\n('+[name,cat].filter(Boolean).join(' · ')+')';
+}
+function sendNtfy(title,message,tag,priority){
+  try{
+    const q=new URLSearchParams({title:String(title).slice(0,120),tags:tag||'memo',priority:String(priority||3),click:location.origin+location.pathname});
+    fetch('https://ntfy.sh/'+NTFY_TOPIC+'?'+q.toString(),{method:'POST',body:String(message).slice(0,1500)})
+      .then(r=>{if(!r.ok)console.warn('ntfy 전송 실패: HTTP '+r.status)})
+      .catch(e=>console.warn('ntfy 전송 실패:',e.message));
+  }catch(e){console.warn('ntfy 전송 실패:',e.message)}
 }
 
 // ===== 댓글 =====
