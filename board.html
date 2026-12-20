@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수정요청 게시판 v2.0</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수정요청 게시판 v2.1</title><style>
 :root{--line:#9ba8b4;--line2:#c6d0d8;--blue:#2f75b5;--ink:#344757;--head1:#e8f1f8;--head2:#cbddea}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;font-size:12px;color:var(--ink);background:#fff;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}.screen{height:100%;display:flex;flex-direction:column;background:#fff}
@@ -43,6 +43,11 @@ textarea.fld.reply{min-height:80px;background:#f6fbf6}
 .imgbox .th img{width:100%;height:100%;object-fit:contain;display:block}
 .imgbox .th .x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:1px solid #c33;background:#fff;color:#c33;font-size:11px;line-height:16px;text-align:center;cursor:pointer}
 .imgbox .th.up{opacity:.5}
+/* v2.1: 문서 파일(PPT·엑셀·PDF 등) 첨부 */
+.imgbox .th.file{width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;cursor:pointer;background:#f7fafc}
+.imgbox .th.file .ext{font-size:11px;font-weight:700;color:#fff;background:#5b6b7a;border-radius:3px;padding:2px 7px}
+.imgbox .th.file .ext.ppt{background:#c8502c}.imgbox .th.file .ext.xls{background:#1d7a45}.imgbox .th.file .ext.doc{background:#2b5fb3}.imgbox .th.file .ext.pdf{background:#b3261e}
+.imgbox .th.file .nm{font-size:11px;color:#333;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .imgbox .add{height:27px;padding:0 8px;border:1px solid #b5c0c9;background:#fff;cursor:pointer;align-self:center;font-size:11.5px}
 .detail .acts{display:flex;gap:5px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line2);
   position:sticky;bottom:-8px;background:#fafbfc;flex-wrap:wrap}
@@ -93,7 +98,7 @@ textarea.fld.reply{min-height:80px;background:#f6fbf6}
  #aiInfo{height:auto!important;min-height:38px;white-space:normal!important;font-size:13px;padding:6px;line-height:1.4}
  .foot{height:auto;flex-wrap:wrap;padding:6px 8px}.msg{flex:1 1 100%;margin:4px 0 0}
 </style></head><body><div class="screen">
-<div class="title"><h1>수정요청 게시판 <span style="font-size:11px;color:#9ca7af">v2.0</span> <small>화면 수정·오류·기능추가 요청을 등록하고 처리 상태를 확인합니다.</small></h1></div>
+<div class="title"><h1>수정요청 게시판 <span style="font-size:11px;color:#9ca7af">v2.1</span> <small>화면 수정·오류·기능추가 요청을 등록하고 처리 상태를 확인합니다.</small></h1></div>
 <div class="searchline">
   <span class="lab">상태</span><select id="fst" data-nocombo style="width:96px"><option value="">전체</option><option>접수</option><option>검토</option><option>진행</option><option>완료</option><option>보류</option></select>
   <span class="lab">모듈</span><select id="fmod" data-nocombo style="width:124px"><option value=""></option></select>
@@ -118,8 +123,8 @@ textarea.fld.reply{min-height:80px;background:#f6fbf6}
     <div class="row two"><div class="lab">화면</div><input id="screen" class="fld" list="screens" placeholder="화면명 (목록에서 고르거나 직접 입력)"><datalist id="screens"></datalist><div class="lab">우선순위</div><select id="priority" class="fld"><option>높음</option><option selected>보통</option><option>낮음</option></select></div>
     <div class="row"><div class="lab">제목</div><input id="title" class="fld" placeholder="요청 제목"></div>
     <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">요청내용</div><textarea id="content" class="fld" placeholder="어느 화면의 어떤 부분을 어떻게 바꾸면 좋을지 구체적으로 적어주세요.&#10;예) 수리진행 목록에 완료예정일 칸 추가"></textarea></div>
-    <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">이미지</div>
-      <div id="imgBox" class="imgbox" tabindex="0" title="화면 캡쳐(Win+Shift+S) 후 이 칸을 클릭하고 Ctrl+V · 또는 그림 파일을 끌어다 놓기"><span class="hint" id="imgHint">캡쳐한 화면을 이 칸에 <b>Ctrl+V</b> 로 붙여넣거나 그림 파일을 끌어다 놓으세요.</span><button type="button" class="add" onclick="imgFile.click()">＋ 파일 선택</button><input type="file" id="imgFile" accept="image/*" multiple hidden></div></div>
+    <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">첨부파일</div>
+      <div id="imgBox" class="imgbox" tabindex="0" title="화면 캡쳐(Win+Shift+S) 후 이 칸을 클릭하고 Ctrl+V · 또는 그림·PPT·엑셀·PDF 등 파일을 끌어다 놓기"><span class="hint" id="imgHint">캡쳐한 화면을 이 칸에 <b>Ctrl+V</b> 로 붙여넣거나, 그림·PPT·엑셀·PDF 등 파일을 끌어다 놓으세요. (파일당 20MB 이하)</span><button type="button" class="add" onclick="imgFile.click()">＋ 파일 선택</button><input type="file" id="imgFile" accept="image/*,.ppt,.pptx,.xls,.xlsx,.csv,.doc,.docx,.pdf,.hwp,.hwpx,.txt,.zip" multiple hidden></div></div>
     <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">처리답변</div><textarea id="reply" class="fld reply" placeholder="개발자 답변 / 처리 내용"></textarea></div>
     <div class="row" id="aiRow" style="display:none"><div class="lab">개발 담당</div><div id="aiInfo" class="fld" style="display:flex;align-items:center;background:#f6f3fc;color:#4a3a78;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div></div>
     <div class="acts">
@@ -153,16 +158,19 @@ window.MESDB=(function(){
     delete:m=>rest(name+'?'+eq(m),{method:'DELETE',headers:{'Prefer':'return=minimal'}})
   });
   const enc=p=>String(p).split('/').map(encodeURIComponent).join('/');
+  const DOC_EXT=['ppt','pptx','xls','xlsx','csv','doc','docx','pdf','hwp','hwpx','txt','zip'];
   const K=v=>String(v||'').replace(/[^A-Za-z0-9._-]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
   async function imgUpload(file,job,part){
     if(!file)throw new Error('파일이 없습니다.');
-    if(!/^image\//.test(file.type||''))throw new Error('이미지 파일만 올릴 수 있습니다.');
-    if(file.size>8*1024*1024)throw new Error('이미지가 너무 큽니다 (8MB 이하).');
     const ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const isImg=/^image\//.test(file.type||'')&&ext!=='svg';
+    if(!isImg&&!DOC_EXT.includes(ext))throw new Error('올릴 수 없는 파일 형식입니다 (.'+ext+'). 그림·PPT·엑셀·워드·PDF·한글·TXT·ZIP 만 됩니다.');
+    if(file.size>20*1024*1024)throw new Error('파일이 너무 큽니다 (20MB 이하).');
     const path='parts/'+(K(job)||'common')+'/'+(K(part)||'part')+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'.'+ext;
     const r=await fetch(SB_URL+'/storage/v1/object/mes-attach/'+enc(path),{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},body:file});
     if(!r.ok)throw new Error((await r.text()).slice(0,120));
-    return SB_URL+'/storage/v1/object/public/mes-attach/'+enc(path);
+    /* 문서 파일은 주소 뒤에 #원래파일이름 을 붙여 둔다 (화면 표시·내려받기 이름용) */
+    return SB_URL+'/storage/v1/object/public/mes-attach/'+enc(path)+(isImg?'':'#'+encodeURIComponent(file.name));
   }
   /* 로그인이 없는 게시판 — 요청자 이름은 이 기기에 기억해 둔다 */
   const auth=()=>({name:localStorage.getItem('BOARD_MY_NAME')||''});
@@ -184,23 +192,34 @@ function imgRender(){
   const box=$('imgBox');
   box.querySelectorAll('.th').forEach(n=>n.remove());
   const first=box.querySelector('.hint');
-  IMGS.forEach((u,i)=>{const d=document.createElement('div');d.className='th';d.title='클릭하면 원본을 새 창에서 봅니다';
-    d.innerHTML=`<img src="${esc(u)}" alt="첨부 ${i+1}"><span class="x" title="이 이미지 빼기">✕</span>`;
-    d.onclick=()=>window.open(u,'_blank');
-    d.querySelector('.x').onclick=e=>{e.stopPropagation();if(confirm('이 이미지를 요청에서 뺄까요? (저장을 눌러야 반영됩니다)')){IMGS.splice(i,1);imgRender()}};
+  IMGS.forEach((u,i)=>{const d=document.createElement('div'),f=fileInfo(u);
+    if(f.img){d.className='th';d.title='클릭하면 원본을 새 창에서 봅니다';
+      d.innerHTML=`<img src="${esc(u)}" alt="첨부 ${i+1}"><span class="x" title="이 첨부 빼기">✕</span>`;
+      d.onclick=()=>window.open(u,'_blank');}
+    else{d.className='th file';d.title=f.name+' — 클릭하면 내려받습니다';
+      d.innerHTML=`<span class="ext ${f.kind}">${esc(f.ext.toUpperCase())}</span><span class="nm">${esc(f.name)}</span><span class="x" title="이 첨부 빼기">✕</span>`;
+      d.onclick=()=>window.open(f.url+'?download='+encodeURIComponent(f.name),'_blank');}
+    d.querySelector('.x').onclick=e=>{e.stopPropagation();if(confirm('이 첨부를 요청에서 뺄까요? (저장을 눌러야 반영됩니다)')){IMGS.splice(i,1);imgRender()}};
     box.insertBefore(d,first)});
   $('imgHint').style.display=IMGS.length?'none':'';
 }
+/* 첨부 주소 → 그림인지, 문서면 이름·종류 */
+function fileInfo(u){const [url,frag]=String(u).split('#');const ext=(url.split('.').pop()||'').toLowerCase();
+  const img=!frag&&/^(png|jpe?g|gif|webp|bmp|avif|heic)$/.test(ext);let name=url.split('/').pop();try{if(frag)name=decodeURIComponent(frag)}catch(e){}
+  const kind=/^pptx?$/.test(ext)?'ppt':/^(xlsx?|csv)$/.test(ext)?'xls':/^(docx?|hwpx?)$/.test(ext)?'doc':ext==='pdf'?'pdf':'';
+  return {url,img,ext,name,kind}}
 async function imgAdd(files){
-  const list=[...(files||[])].filter(f=>/^image\//.test(f.type||''));
-  if(!list.length)return msg('이미지 파일이 아닙니다.');
+  const list=[...(files||[])];
+  if(!list.length)return msg('파일이 없습니다.');
   if(!window.MESDB||!MESDB.imgUpload)return msg('그림 저장 모듈(mes_db.js)이 없습니다.');
   for(const f of list){
-    const d=document.createElement('div');d.className='th up';d.innerHTML='<img alt="올리는 중">';d.querySelector('img').src=URL.createObjectURL(f);
-    $('imgBox').insertBefore(d,$('imgHint'));msg('이미지 올리는 중…');
+    const d=document.createElement('div');
+    if(/^image\//.test(f.type||'')){d.className='th up';d.innerHTML='<img alt="올리는 중">';d.querySelector('img').src=URL.createObjectURL(f)}
+    else{d.className='th file up';d.innerHTML='<span class="nm"></span>';d.firstChild.textContent=f.name}
+    $('imgBox').insertBefore(d,$('imgHint'));msg('파일 올리는 중…');
     try{const named=f.name&&f.name!=='image.png'?f:new File([f],'capture_'+Date.now()+'.'+((f.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:f.type});
-      const u=await MESDB.imgUpload(named,'modreq_mm',selId?'req'+selId:'new');IMGS.push(u);msg(`이미지 ${IMGS.length}장 — [▣ 저장]을 눌러야 요청에 붙습니다.`)}
-    catch(e){msg('이미지 올리기 실패: '+String(e.message||e).slice(0,120));alert('이미지 올리기 실패: '+String(e.message||e).slice(0,200))}
+      const u=await MESDB.imgUpload(named,'modreq_mm',selId?'req'+selId:'new');IMGS.push(u);msg(`첨부 ${IMGS.length}개 — [▣ 저장]을 눌러야 요청에 붙습니다.`)}
+    catch(e){msg('파일 올리기 실패: '+String(e.message||e).slice(0,120));alert('파일 올리기 실패: '+String(e.message||e).slice(0,200))}
     finally{d.remove()}
   }
   imgRender();
@@ -288,7 +307,7 @@ function aiShow(r){
   row.style.display='none';   /* v409: 「개발 담당」 줄은 보이지 않게 (요청 — 버튼 글자와 목록의 🤖 로만 표시) */
   if(st)$('aiInfo').textContent=(AIT[st]||st)+(r.ai_requested_by?` · 요청 ${r.ai_requested_by}`:'')+(r.ai_requested_at?` ${new Date(r.ai_requested_at).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'');
 }
-const aiPrompt=id=>`mm_main 수정요청 #${id} 처리해줘.\n- mm_main 수정요청 게시판(mm_mod_requests) req_id=${id} 글의 제목·내용을 읽고, 첨부 이미지(images 칸의 그림 주소)를 직접 열어 보고 참고해.\n- 무엇을 어떻게 고칠지 계획을 먼저 보여 주고, 내가 승인하면 수정·확인 후 main 에 올리고 게시판을 완료 처리해.`;
+const aiPrompt=id=>`mm_main 수정요청 #${id} 처리해줘.\n- mm_main 수정요청 게시판(mm_mod_requests) req_id=${id} 글의 제목·내용을 읽고, 첨부 파일(images 칸의 주소 목록 — 그림·PPT·엑셀·PDF 등)을 직접 열어 보고 참고해.\n- 무엇을 어떻게 고칠지 계획을 먼저 보여 주고, 내가 승인하면 수정·확인 후 main 에 올리고 게시판을 완료 처리해.`;
 async function aiAsk(){
   if(!selId)return msg('요청을 먼저 선택(저장)하세요.');
   const r=data.find(x=>x.req_id===selId);if(!r)return;
@@ -308,7 +327,7 @@ async function aiAsk(){
 const NTFY_TOPIC='mm_main_Smart';
 function ntfyNew(id,row){
   try{
-    const info=[row.requester,[row.module,row.screen].filter(Boolean).join(' '),row.category,row.priority,row.images?'이미지 첨부':''].filter(Boolean).join(' · ');
+    const info=[row.requester,[row.module,row.screen].filter(Boolean).join(' '),row.category,row.priority,row.images?'파일 첨부':''].filter(Boolean).join(' · ');
     const q=new URLSearchParams({title:'[수정요청] #'+id+' '+String(row.title||'(제목 없음)').slice(0,100),tags:'memo',priority:row.priority==='높음'?'4':'3',click:location.origin+location.pathname});
     fetch('https://ntfy.sh/'+NTFY_TOPIC+'?'+q.toString(),{method:'POST',body:aiPrompt(id)+(info?'\n('+info+')':'')})
       .then(r=>{if(!r.ok)console.warn('ntfy 전송 실패: HTTP '+r.status)}).catch(e=>console.warn('ntfy 전송 실패:',e.message));
