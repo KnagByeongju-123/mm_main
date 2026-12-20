@@ -124,7 +124,7 @@ textarea.fld.reply{min-height:80px;background:#f6fbf6}
     <div class="row"><div class="lab">제목</div><input id="title" class="fld" placeholder="요청 제목"></div>
     <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">요청내용</div><textarea id="content" class="fld" placeholder="어느 화면의 어떤 부분을 어떻게 바꾸면 좋을지 구체적으로 적어주세요.&#10;예) 수리진행 목록에 완료예정일 칸 추가"></textarea></div>
     <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">첨부파일</div>
-      <div id="imgBox" class="imgbox" tabindex="0" title="화면 캡쳐(Win+Shift+S) 후 이 칸을 클릭하고 Ctrl+V · 또는 그림·PPT·엑셀·PDF 등 파일을 끌어다 놓기"><span class="hint" id="imgHint">캡쳐한 화면을 이 칸에 <b>Ctrl+V</b> 로 붙여넣거나, 그림·PPT·엑셀·PDF 등 파일을 끌어다 놓으세요. (파일당 20MB 이하)</span><button type="button" class="add" onclick="imgFile.click()">＋ 파일 선택</button><input type="file" id="imgFile" accept="image/*,.ppt,.pptx,.xls,.xlsx,.csv,.doc,.docx,.pdf,.hwp,.hwpx,.txt,.zip" multiple hidden></div></div>
+      <div id="imgBox" class="imgbox" tabindex="0" title="화면 캡쳐(Win+Shift+S) 후 이 칸을 클릭하고 Ctrl+V · 또는 그림·PPT·엑셀·PDF 등 파일을 끌어다 놓기"><span class="hint" id="imgHint">캡쳐한 화면을 이 칸에 <b>Ctrl+V</b> 로 붙여넣거나, 그림·PPT·엑셀·PDF 등 파일을 끌어다 놓으세요. (파일당 20MB 이하)</span><button type="button" class="add" onclick="imgFile.click()">＋ 파일 선택</button><input type="file" id="imgFile" accept="image/*,.ppt,.pptx,.xls,.xlsx,.csv,.doc,.docx,.pdf,.hwp,.hwpx,.txt,.zip,.xlsm,.dwg,.dxf,.stp,.step,.igs" multiple hidden></div></div>
     <div class="row" style="align-items:start"><div class="lab" style="height:auto;min-height:27px">처리답변</div><textarea id="reply" class="fld reply" placeholder="개발자 답변 / 처리 내용"></textarea></div>
     <div class="row" id="aiRow" style="display:none"><div class="lab">개발 담당</div><div id="aiInfo" class="fld" style="display:flex;align-items:center;background:#f6f3fc;color:#4a3a78;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div></div>
     <div class="acts">
@@ -158,7 +158,7 @@ window.MESDB=(function(){
     delete:m=>rest(name+'?'+eq(m),{method:'DELETE',headers:{'Prefer':'return=minimal'}})
   });
   const enc=p=>String(p).split('/').map(encodeURIComponent).join('/');
-  const DOC_EXT=['ppt','pptx','xls','xlsx','csv','doc','docx','pdf','hwp','hwpx','txt','zip'];
+  const DOC_EXT=['ppt','pptx','xls','xlsx','csv','doc','docx','pdf','hwp','hwpx','txt','zip','xlsm','dwg','dxf','stp','step','igs'];
   const K=v=>String(v||'').replace(/[^A-Za-z0-9._-]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
   async function imgUpload(file,job,part){
     if(!file)throw new Error('파일이 없습니다.');
