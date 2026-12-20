@@ -228,7 +228,7 @@ async function load(){
   try{
     const rows=await MESDB.table(T).select('select=*&order=req_id.desc&limit=1000');
     data=rows||[];search();msg(`수정요청 ${data.length}건 조회`);
-  }catch(e){msg('조회 실패: '+e.message+' (mm_mod_requests 표가 없으면 sql/mod_requests.sql 실행)')}
+  }catch(e){msg('조회 실패: '+e.message+' (mm_mod_requests 표가 없으면 sql/mm_mod_requests.sql 실행)')}
 }
 function search(){
   const st=$('fst').value,mo=$('fmod').value,ca=$('fcat').value,kw=$('q').value.trim().toLowerCase(),hd=$('hideDone').checked;
